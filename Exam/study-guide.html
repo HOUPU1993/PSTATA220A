@@ -1,0 +1,496 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>考试范围详解 · PSTAT 220A</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false,macros:{'\\indep':'\\perp\\!\\!\\!\\perp','\\R':'\\mathbb{R}','\\RSS':'\\mathrm{RSS}','\\TSS':'\\mathrm{TSS}','\\Var':'\\mathrm{Var}','\\Cov':'\\mathrm{Cov}','\\SE':'\\mathrm{SE}'}});"></script>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .katex-display { overflow-x: auto; overflow-y: hidden; padding: 2px 0; }
+  h3 { margin-top: 1.6em; }
+  .exam { font-size: 0.92em; color: var(--muted); margin-top: 0.3em; }
+  .exam b { color: var(--ex-bd); }
+</style>
+</head>
+<body>
+<div class="layout">
+
+<nav class="toc">
+  <a class="home" href="../index.html">← PSTAT 220A 主页</a>
+  <ol start="0">
+    <li><a href="#g0">怎么用这一页</a></li>
+    <li><a href="#g1">EDA 与可视化</a></li>
+    <li><a href="#g2">线性模型</a></li>
+    <li><a href="#g3">假设与诊断</a></li>
+    <li><a href="#g4">稳健回归与 bootstrap</a></li>
+    <li><a href="#g5">多重检验</a></li>
+    <li><a href="#g6">变量选择、正则化、非线性</a></li>
+    <li><a href="#g7">因果与混杂</a></li>
+  </ol>
+</nav>
+
+<main>
+<header class="page">
+  <h1>2026 期末考试范围逐条详解</h1>
+  <p class="sub">按老师 <code>study_guide_2026.pdf</code>（2026-12-02）的顺序，每一条考点给出：是什么、关键公式、会怎么考。配套练习题见 <a href="practice.html">期末模拟题</a>。</p>
+</header>
+
+<!-- ============ 0 ============ -->
+<section id="g0">
+  <h2><span class="num">0</span>怎么用这一页</h2>
+  <ul>
+    <li>每个小标题对应 study guide 里的一条。下面先用几句话讲清概念，再列公式，最后一行「<b>考法</b>」说明选择题可能怎么出、哪里容易错。</li>
+    <li>每条末尾有讲义链接，想看完整推导和图就点进去。</li>
+    <li>2026 期末全是选择题（含 select-all 和短计算）。读的时候多问自己：哪些说法是「一定」成立的，哪些只是「通常」成立。2025 官方答案显示，老师对 always / will / equivalent 这类绝对词判得很严。</li>
+    <li>做题请去 <a href="practice.html">期末模拟题</a>；2025 真题解析和公式速查在 <a href="final-review.html">期末复习</a>。</li>
+  </ul>
+</section>
+
+<!-- ============ 1 ============ -->
+<section id="g1">
+  <h2><span class="num">1</span>EDA 与可视化</h2>
+
+  <h3 id="g1-1">1.1 随机实验 vs 观测研究；测量尺度</h3>
+  <p><b>随机实验</b>：研究者随机决定谁接受处理。随机分配让处理组和对照组在所有方面（包括没测到的）平均一样，所以组间差异可以归因于处理。<b>观测研究</b>：只记录谁接受了处理，没有人去分配，组间差异可能来自混杂因素，只能说关联（第 7 节讲怎么在假设下估因果）。</p>
+  <div class="table-wrap"><table>
+    <tr><th>尺度</th><th>特点</th><th>例子</th><th>能做的运算</th></tr>
+    <tr><td>Nominal（名义）</td><td>类别，无顺序</td><td>州、血型</td><td>计数、众数</td></tr>
+    <tr><td>Ordinal（顺序）</td><td>有顺序，间距无意义</td><td>满意度 1–5、疼痛等级</td><td>+ 中位数、分位数</td></tr>
+    <tr><td>Interval（区间）</td><td>差值有意义，没有真正的零</td><td>摄氏温度、年份</td><td>+ 加减、均值</td></tr>
+    <tr><td>Ratio（比率）</td><td>有真正的零，比值有意义</td><td>收入、体重、开氏温度</td><td>+ 乘除（「两倍」）</td></tr>
+  </table></div>
+  <p class="exam"><b>考法</b>：给一个变量判断尺度；「20°C 是 10°C 的两倍热」为什么不对（区间尺度没有真零）。讲义：<a href="../Lecture/L00-eda.html#s5">L00 §5</a>、<a href="../Lecture/L00-eda.html#s7">§7</a></p>
+
+  <h3 id="g1-2">1.2 Tidy 数据</h3>
+  <p>三条原则：<b>每个变量一列、每个观测一行、每个值一个格子</b>。常见的不 tidy 形式：列名其实是值（比如 1999、2000、2001 三列是年份）、一列里塞了两个变量（「男_20岁」）、同一个观测分散在多行。</p>
+  <ul>
+    <li><code>pivot_longer()</code>：宽变长。把「年份摊成多列」收成 year 和 value 两列。</li>
+    <li><code>pivot_wider()</code>：长变宽。把一列里的类别摊开成多列。</li>
+  </ul>
+  <p class="exam"><b>考法</b>：选 tidy 的定义（2025 第 1 题）；给一张表判断该用哪个 pivot。讲义：<a href="../Lecture/L00-eda.html#s22">L00 §22</a></p>
+
+  <h3 id="g1-3">1.3 颜色</h3>
+  <ul>
+    <li><b>Sequential（顺序）</b>：同一色相由浅到深，用于有顺序、单方向的数值（人口密度、收入）。</li>
+    <li><b>Diverging（发散）</b>：中间浅、两端各一种颜色加深，用于有<b>有意义中点</b>的数据（相对平均的偏离、正负变化、两党得票差）。中点要选对：0、均值或中位数。</li>
+    <li><b>Qualitative（定性）</b>：几种区分明显、没有深浅顺序的颜色，用于无序类别。</li>
+    <li><b>色盲友好</b>：避免只靠红绿区分，用 viridis 等色板。<b>冗余编码</b>：同时用颜色和形状/线型/文字标注，即使颜色看不清也能区分。</li>
+  </ul>
+  <p class="exam"><b>考法</b>：给场景选色板（2025 第 2 题：要同时突出最富和最穷的县 → 发散）。注意「Accessible」不是一类色板。讲义：<a href="../Lecture/L00-eda.html#s15">L00 §15</a></p>
+
+  <h3 id="g1-4">1.4 过度绘制；离群值、人为痕迹和异常</h3>
+  <p><b>过度绘制</b>：点太多，互相盖住，看不出密度。解决：缩小点、加透明度（alpha）、加轻微抖动、改画 2D 直方图（hexbin）或 2D 密度等高线。</p>
+  <p><b>离群值</b>（真实但极端的值）、<b>人为痕迹</b>（数据收集或处理造成的规律，比如直方图在整数处出现尖峰，是四舍五入或人工录入造成的）、<b>异常</b>（不合理的值，如钻石数据里长宽为 0）。处理前先弄清原因，录入错误可删除，真实值要保留并说明。</p>
+  <p class="exam"><b>考法</b>：给一个问题选解决方法；判断直方图上的尖峰是什么。讲义：<a href="../Lecture/L00-eda.html#s11">L00 §11–§13</a></p>
+
+  <h3 id="g1-5">1.5 看分布：直方图、KDE、Q-Q 图、KS 检验</h3>
+  <p><b>核密度估计</b>：在每个数据点上放一个小的「钟形」再加起来：</p>
+  $$\hat f_h(x)=\frac{1}{nh}\sum_{i=1}^nK\Big(\frac{x-x_i}{h}\Big)$$
+  <p><b>带宽 $h$</b> 决定平滑程度：$h$ 大 → 过度平滑，可能把双峰抹成单峰（偏差大）；$h$ 小 → 曲线锯齿状，跟着噪声走（方差大）。直方图的 bin 宽同理。</p>
+  <p><b>Q-Q 图</b>：横轴理论分位数，纵轴样本分位数，落在直线上说明分布形状相同。</p>
+  <ul>
+    <li>两端都离开直线、左端在线下、右端在线上 → <b>重尾</b>；</li>
+    <li>曲线整体向下凸（右端翘起）→ <b>右偏</b>；向上凸（左端下拖）→ <b>左偏</b>；</li>
+    <li>两端都往直线里收 → 轻尾。</li>
+  </ul>
+  <p><b>Kolmogorov–Smirnov 检验</b>：比较经验分布函数和理论分布函数（或两个样本的经验分布函数）之间的最大竖直距离：$D=\sup_x|\hat F_n(x)-F_0(x)|$。$D$ 大则拒绝「分布相同」。</p>
+  <p class="exam"><b>考法</b>：读 Q-Q 图（2025 第 3 题：重尾）；带宽大小的后果；KS 统计量量的是 CDF 之间的距离，不是密度。讲义：<a href="../Lecture/L00-eda.html#s16">L00 §16–§18</a></p>
+
+  <h3 id="g1-6">1.6 核平滑</h3>
+  <p>在每个 $x$ 处，对附近的 $y$ 做加权平均，离 $x$ 越近权重越大（Nadaraya–Watson）：</p>
+  $$\hat m(x)=\frac{\sum_iK\big((x-x_i)/h\big)\,y_i}{\sum_iK\big((x-x_i)/h\big)}$$
+  <p>带宽的作用和 KDE 一样。<b>边界问题</b>：在数据范围的两端，只有一侧有邻居，加权平均会被拉向内侧，估计有偏（比如真实曲线在边界处上升，平滑结果会偏低）。</p>
+  <p class="exam"><b>考法</b>：边界处为什么有偏；带宽大小的影响。讲义：<a href="../Lecture/L00-eda.html#s20">L00 §20</a></p>
+
+  <h3 id="g1-7">1.7 用数据沟通</h3>
+  <ul>
+    <li><b>误导的图</b>：截断纵轴放大差异、两个纵轴随意缩放、面积/体积表示一维数值、不按比例的图标。</li>
+    <li><b>绝对 vs 相对</b>：风险从 2% 降到 1%，相对减少 50%，绝对只减少 1 个百分点。报告时两者都要给。</li>
+    <li><b>年龄标准化</b>：两个地区年龄结构不同时，粗死亡率不可比（老人多的地方死亡率自然高）。用同一个标准人口的年龄构成 $w_a$ 加权各年龄组的率：$\text{rate}_{\text{std}}=\sum_aw_ar_a$。</li>
+  </ul>
+  <p class="exam"><b>考法</b>：给两组年龄别死亡率算标准化死亡率；判断一张图哪里误导。讲义：<a href="../Lecture/L00-eda.html#s23">L00 §23</a></p>
+</section>
+
+<!-- ============ 2 ============ -->
+<section id="g2">
+  <h2><span class="num">2</span>线性模型</h2>
+
+  <h3 id="g2-1">2.1 条件期望；「线性」的含义；对数变换</h3>
+  <p>在平方损失下，用 $X$ 预测 $Y$ 的最好函数是条件期望：$E[Y|X]=\arg\min_gE[(Y-g(X))^2]$。线性回归就是假设 $E[Y|X]=X\beta$。</p>
+  <p><b>「线性」指对参数 $\beta$ 线性</b>，不是对 $x$ 线性。$\beta_0+\beta_1x+\beta_2x^2$、$\beta_0+\beta_1\log x$ 都是线性模型；$\beta_0+x^{\beta_1}$ 不是。</p>
+  <p><b>乘性模型</b> $Y=aX^b\varepsilon$ 取对数得 $\log Y=\log a+b\log X+\log\varepsilon$，变成线性模型。前提是各参数互相独立；如果截距和斜率被同一个参数绑住（如 $Y=\varepsilon\beta_1X^{\beta_1}$），就不是（2025 第 11 题官方答案）。</p>
+  <p class="exam"><b>考法</b>：判断哪些是线性模型；对数模型的系数解释（$\log$-$\log$ 模型的斜率是弹性：$X$ 增加 1%，$Y$ 约增加 $b$%）。讲义：<a href="../Lecture/L02-linear-models.html#s3">L02 §3</a>、<a href="../Lecture/L02-linear-models.html#s5">§5</a></p>
+
+  <h3 id="g2-2">2.2 OLS 的矩阵形式</h3>
+  $$X^\top X\hat\beta=X^\top y,\quad \hat\beta=(X^\top X)^{-1}X^\top y,\quad \hat y=Hy,\quad e=(I-H)y,\quad \RSS=e^\top e,\quad \hat\sigma^2=\frac{\RSS}{n-p}$$
+  <p>正规方程来自 $\RSS(\beta)$ 对 $\beta$ 求导等于 0。$\hat\sigma^2$ 除以 $n-p$ 是因为估计了 $p$ 个参数，残差只剩 $n-p$ 个自由度，这样才无偏；MLE 除以 $n$，偏小。</p>
+  <p class="exam"><b>考法</b>：给 RSS、$n$、$p$ 算 $\hat\sigma^2$ 和 MLE；正规方程推出 $X^\top e=0$（残差和每一列正交，有截距时残差和为 0）。讲义：<a href="../Lecture/L02-linear-models.html#s6">L02 §6</a>、<a href="../Lecture/L02-linear-models.html#s8">§8</a></p>
+
+  <h3 id="g2-3">2.3 帽子矩阵；最小二乘是投影</h3>
+  <p>$H=X(X^\top X)^{-1}X^\top$ 把 $y$ 投影到 $X$ 的列空间上得到 $\hat y$。性质（几乎每年都考）：</p>
+  <ul>
+    <li>$n\times n$，<b>对称</b>（$H^\top=H$），<b>幂等</b>（$H^2=H$：投影两次和投影一次一样）；</li>
+    <li>特征值只有 0 和 1，$\mathrm{rank}(H)=\mathrm{tr}(H)=p$；$p\lt n$ 时<b>不满秩、不可逆</b>，只是半正定；</li>
+    <li>$I-H$ 也是投影，投到正交补上，秩 $n-p$；</li>
+    <li>杠杆 $h_{ii}$ 在 $[1/n,1]$ 之间，总和为 $p$，平均 $p/n$。</li>
+  </ul>
+  <p class="exam"><b>考法</b>：select-all 判断 H 的性质（2025 第 9 题）。讲义：<a href="../Lecture/L02-linear-models.html#s7">L02 §7</a>、<a href="../Lecture/L01-linear-algebra-review.html#s9">L01 §9</a></p>
+
+  <h3 id="g2-4">2.4 $\hat\beta$ 的性质；Gauss–Markov</h3>
+  <ul>
+    <li><b>无偏</b> $E\hat\beta=\beta$：只需要均值设定正确（$E[\varepsilon|X]=0$）和 $X$ 满秩。</li>
+    <li><b>方差</b> $\Var(\hat\beta)=\sigma^2(X^\top X)^{-1}$：还需要同方差、误差不相关。</li>
+    <li><b>Gauss–Markov</b>：在线性、均值正确、同方差、不相关的条件下，OLS 是所有线性无偏估计里方差最小的（BLUE）。<b>不需要正态。</b></li>
+  </ul>
+  <p class="exam"><b>考法</b>：哪些假设是无偏需要的、哪些是方差公式需要的；Gauss–Markov 需不需要正态（不需要）。讲义：<a href="../Lecture/L02-linear-models.html#s9">L02 §9–§10</a></p>
+
+  <h3 id="g2-5">2.5 正态误差：OLS = MLE 和抽样分布</h3>
+  <p>误差独立、同方差、正态时，对数似然 $=-\frac{1}{2\sigma^2}\|y-X\beta\|^2+$ 常数，所以 OLS 就是 MLE。$\sigma^2$ 的 MLE 是 $\RSS/n$。分布：</p>
+  $$\hat\beta\sim N\big(\beta,\sigma^2(X^\top X)^{-1}\big),\qquad \frac{\RSS}{\sigma^2}\sim\chi^2_{n-p},\qquad \hat\beta\ \text{与}\ \RSS\ \text{独立}$$
+  <p>由此得到 $t=\frac{\hat\beta_j-\beta_j}{\SE}\sim t_{n-p}$、$F$ 统计量服从 F 分布。$\chi^2_k$ 是 $k$ 个标准正态的平方和；$t_k=Z/\sqrt{V/k}$；$F_{a,b}=\frac{V_a/a}{V_b/b}$；$t_k^2=F_{1,k}$。</p>
+  <p><b>OLS 不再是 MLE</b>：误差非正态（Laplace → 最小绝对偏差）、方差已知但不等（→ WLS）、误差相关（→ GLS）。预测变量相关<b>不影响</b>。</p>
+  <p class="exam"><b>考法</b>：2025 第 6 题；判断某个统计量服从什么分布。讲义：<a href="../Lecture/L02-linear-models.html#s16">L02 §16–§17</a></p>
+
+  <h3 id="g2-6">2.6 平方和分解、$R^2$、调整 $R^2$</h3>
+  $$\TSS=\sum(y_i-\bar y)^2=\underbrace{\sum(\hat y_i-\bar y)^2}_{\text{回归平方和}}+\RSS,\qquad R^2=1-\frac{\RSS}{\TSS},\qquad R^2_{\text{adj}}=1-\frac{\RSS/(n-p)}{\TSS/(n-1)}$$
+  <p>分解需要模型含截距。加变量时 $R^2$ <b>不减</b>（可能不变，所以「always increases」不对）；调整 $R^2$ 对参数个数有惩罚，可能下降。简单回归里 $R^2=r^2$；一般 $R^2=\mathrm{cor}(y,\hat y)^2$。</p>
+  <p class="exam"><b>考法</b>：2025 第 10 题 B；给 RSS、TSS 算 $R^2$ 和调整 $R^2$。讲义：<a href="../Lecture/L02-linear-models.html#s13">L02 §13–§15</a></p>
+
+  <h3 id="g2-7">2.7 线性组合的 t 检验与置信区间；额外平方和 F 检验</h3>
+  $$l^\top\hat\beta\pm t_{n-p,1-\alpha/2}\;\hat\sigma\sqrt{l^\top(X^\top X)^{-1}l}$$
+  <p>例：检验 $\beta_1=\beta_2$ 用 $l=(0,1,-1)$，方差是 $\Var(\hat\beta_1)+\Var(\hat\beta_2)-2\Cov(\hat\beta_1,\hat\beta_2)$，<b>要用到协方差</b>，summary 表里没有。</p>
+  <p><b>额外平方和原则</b>：嵌套模型比较，小模型 $q$ 个参数、大模型 $p$ 个：</p>
+  $$F=\frac{(\RSS_0-\RSS)/(p-q)}{\RSS/(n-p)}\sim F_{p-q,\,n-p}$$
+  <p>整体 F 检验（所有斜率为 0）：$F=\frac{R^2/(p-1)}{(1-R^2)/(n-p)}$。$H_0$ 下 $F\approx1$。只检验一个系数时 $F=t^2$。F 随样本量增大，不代表效应大。</p>
+  <p class="exam"><b>考法</b>：给 $R^2$、$n$、$p$ 算 F；「t 都不显著但 F 显著」→ 共线性（2025 第 12 题）。讲义：<a href="../Lecture/L02-linear-models.html#s19">L02 §19–§21</a>、<a href="../Lecture/L03-linear-models-inference.html#s6">L03 §6</a></p>
+
+  <h3 id="g2-8">2.8 类别变量与交互；ANOVA 和 ANCOVA</h3>
+  <p>$k$ 个类别用 $k-1$ 个 0/1 哑变量，剩下的那个是<b>基准组</b>，被截距吸收（放 $k$ 个加截距会完全共线）。哑变量的系数 = 该组比基准组高多少。</p>
+  <p><b>交互项</b> $x\times$ 哑变量：允许各组斜率不同，系数是「斜率之差」。检验「斜率相同吗」就是检验交互项为 0。</p>
+  <p><b>ANOVA</b> = 只有类别变量的线性模型；单因子时组间平方和就是加入组变量后 RSS 减少的量，组内平方和就是 RSS，F 检验就是额外平方和检验。<b>ANCOVA</b> = 类别变量 + 连续协变量。</p>
+  <p class="exam"><b>考法</b>：解读 classBird 这类系数；写出某组的截距和斜率。讲义：<a href="../Lecture/L02-linear-models.html#s12">L02 §12</a>、<a href="../Lecture/L02-linear-models.html#s14">§14</a></p>
+
+  <h3 id="g2-9">2.9 偏 $R^2$；Type I / II / III 平方和</h3>
+  $$R^2_{Y\sim X|Z}=\frac{\RSS_Z-\RSS_{X,Z}}{\RSS_Z}=1-\frac{\Var(Y|Z,X)}{\Var(Y|Z)}=\mathrm{cor}(\tilde y,\tilde x)^2=\frac{t^2}{t^2+\mathrm{df}}$$
+  <p>含义：$Z$ 解释不了的那部分里，$X$ 又解释了多少比例。$\tilde y,\tilde x$ 是对 $Z$ 回归后的残差。注意：$R^2_{X,Z}-R^2_Z$（$R^2$ 的增量）数值上不等于偏 $R^2$，但 2025 官方答案把它也算作对。</p>
+  <ul>
+    <li><b>Type I（顺序）</b>：每一项在<b>前面的项</b>都在时的贡献；依赖顺序；各行之和等于回归平方和；R 的 <code>anova()</code> 默认。</li>
+    <li><b>Type II</b>：每个主效应在其他主效应都在（不含包含它的交互）时的贡献。</li>
+    <li><b>Type III</b>：每一项在<b>其他所有项</b>都在时的贡献；不依赖顺序。</li>
+    <li>平衡设计（因子正交）时三者相同。都用 F 检验。</li>
+  </ul>
+  <p class="exam"><b>考法</b>：2025 第 4、8 题。讲义：<a href="../Lecture/L03-linear-models-inference.html#s2">L03 §2–§4</a>、<a href="../Lecture/L03-linear-models-inference.html#s12">§12</a></p>
+
+  <h3 id="g2-10">2.10 Frisch–Waugh–Lovell 定理</h3>
+  <p><b>陈述</b>：$y=X_1\beta_1+X_2\beta_2+\varepsilon$，$M_1=I-P_1$。$\hat\beta_2$ 等于「$y$ 对 $X_1$ 回归的残差」对「$X_2$ 对 $X_1$ 回归的残差」做回归的系数，残差也相同：</p>
+  $$\hat\beta_2=(X_2^\top M_1X_2)^{-1}X_2^\top M_1y$$
+  <p><b>证明要点</b>：完整模型 $y=X_1\hat\beta_1+X_2\hat\beta_2+e$ 两边左乘 $M_1$，$M_1X_1=0$，$M_1e=e$，得 $M_1y=M_1X_2\hat\beta_2+e$；又 $e\perp M_1X_2$，这正是残差回归的正规方程。</p>
+  <p><b>推论</b>：「控制其他变量」= 从 $y$ 和 $x_j$ 里都扣掉其他变量的影响；added-variable 图的斜率是 $\hat\beta_j$；截距等价于中心化；$\Var(\hat\beta_j)=\sigma^2/\|\tilde x_j\|^2$（共线性让 $\tilde x_j$ 变小）；系数与变量顺序无关。</p>
+  <p class="exam"><b>考法</b>：从 4 个矩阵式里选 $\hat\beta_2$（2025 简答 1）；FWL 支撑哪种诊断图（2025 第 5 题）。讲义：<a href="../Lecture/L03-linear-models-inference.html#s5">L03 §5</a></p>
+
+  <h3 id="g2-11">2.11 均值 CI vs 预测区间；逐点 vs 同时；置信区域</h3>
+  $$\text{均值 CI：}\hat y_0\pm t\,\hat\sigma\sqrt{x_0^\top(X^\top X)^{-1}x_0}\qquad\text{PI：}\hat y_0\pm t\,\hat\sigma\sqrt{1+x_0^\top(X^\top X)^{-1}x_0}$$
+  <p>CI 只反映 $\hat\beta$ 的不确定性，样本越大越窄；PI 还要加上新观测自己的噪声（根号里的 1），不会随 $n$ 消失，而且依赖正态假设。简单回归时 $x_0^\top(X^\top X)^{-1}x_0=\frac1n+\frac{(x_0-\bar x)^2}{S_{xx}}$，在 $\bar x$ 处最窄。</p>
+  <p><b>逐点 vs 同时</b>：每个区间各自 95%，不代表全部同时都对的概率是 95%。要同时覆盖，就把乘数加大：$k$ 个区间用 Bonferroni $t_{n-p,1-\alpha/(2k)}$；整条回归线（所有 $x_0$）用 Working–Hotelling/Scheffé 乘数 $\sqrt{pF_{p,n-p,1-\alpha}}$。</p>
+  <p><b>置信区域</b>：$(\hat\beta-\beta)^\top X^\top X(\hat\beta-\beta)\le p\hat\sigma^2F_{p,n-p,1-\alpha}$，是一个椭圆。估计值相关时椭圆倾斜（两个 $x$ 负相关 → $\hat\beta$ 正相关）。矩形（两个单独的 CI）的角可能在椭圆外。</p>
+  <p class="exam"><b>考法</b>：算 CI、PI 宽度；判断哪个更宽；同时区间的乘数。讲义：<a href="../Lecture/L03-linear-models-inference.html#s8">L03 §8–§10</a></p>
+</section>
+
+<!-- ============ 3 ============ -->
+<section id="g3">
+  <h2><span class="num">3</span>假设与诊断</h2>
+
+  <h3 id="g3-1">3.1 每条假设管什么</h3>
+  <div class="table-wrap"><table>
+    <tr><th>目的</th><th>需要的假设</th></tr>
+    <tr><td>$\hat\beta$ 无偏</td><td>均值设定正确（线性、无遗漏）、$X$ 满秩</td></tr>
+    <tr><td>标准误公式 $\sigma^2(X^\top X)^{-1}$ 正确</td><td>+ 同方差 + 误差不相关</td></tr>
+    <tr><td>精确的 t、F 检验</td><td>+ 误差正态（大样本时由中心极限定理近似，预测区间除外）</td></tr>
+  </table></div>
+  <p class="exam"><b>考法</b>：异方差会不会让系数有偏（不会，只坏标准误）。讲义：<a href="../Lecture/L04-assumptions-diagnostics.html#s1">L04 §1</a></p>
+
+  <h3 id="g3-2">3.2 Added-variable 图与 FWL</h3>
+  <p>纵轴 $\tilde y$（$y$ 对其他变量回归的残差），横轴 $\tilde x_j$（$x_j$ 对其他变量回归的残差），拟合线斜率 $=\hat\beta_j$（FWL）。用来看「控制其他变量后」的关系、单个点对 $\hat\beta_j$ 的影响。$x_j$ 和其他变量高度相关时，横轴范围很窄，如实显示共线性。对比 <b>partial residual 图</b>：纵轴 $e+\hat\beta_jx_j$，横轴原始 $x_j$，斜率也是 $\hat\beta_j$，更适合看非线性。</p>
+  <p class="exam">讲义：<a href="../Lecture/L04-assumptions-diagnostics.html#s2">L04 §2</a></p>
+
+  <h3 id="g3-3">3.3 异方差和相关误差；Durbin–Watson</h3>
+  <p>两者都<b>不影响无偏性</b>，但普通标准误错（正相关时通常低估，结果显得过于显著），OLS 也不再最有效。</p>
+  <p>自相关诊断：残差 vs 时间（波浪、成串）、$e_i$ vs $e_{i-1}$ 散点、ACF 图（竖条超出 $\pm2/\sqrt n$）。</p>
+  $$DW=\frac{\sum_{i=2}^n(e_i-e_{i-1})^2}{\sum e_i^2}\approx2(1-\hat\rho)$$
+  <p>DW ≈ 2 无自相关，接近 0 强正相关，接近 4 负相关。</p>
+  <p class="exam"><b>考法</b>：由 DW 推 $\hat\rho$；自相关对 SE 的影响。讲义：<a href="../Lecture/L04-assumptions-diagnostics.html#s3">L04 §3–§4</a></p>
+
+  <h3 id="g3-4">3.4 稳健标准误：三明治、cluster-robust</h3>
+  $$\Var(\hat\beta)=(X^\top X)^{-1}\,X^\top\Sigma X\,(X^\top X)^{-1},\qquad \text{EHW：}\ X^\top\hat\Sigma X=\sum_ie_i^2x_ix_i^\top$$
+  <p>同方差时中间化简成 $\sigma^2X^\top X$，回到普通公式。异方差时用每个点自己的 $e_i^2$ 代替未知的 $\sigma_i^2$。系数不变，只改标准误。<b>Cluster-robust</b>：组内误差相关时，中间换成 $\sum_gX_g^\top e_ge_g^\top X_g$（同组残差的乘积也算进去）。小样本用 HC3 修正。</p>
+  <p class="exam">讲义：<a href="../Lecture/L04-assumptions-diagnostics.html#s5">L04 §5</a></p>
+
+  <h3 id="g3-5">3.5 Assumption-lean 回归</h3>
+  <p>不假设 $E[Y|X]$ 真的是线性的。即使模型错了，$\hat\beta$ 仍然收敛到<b>最佳线性近似</b> $\beta^*=\arg\min_bE(Y-X^\top b)^2$。推断的对象换成 $\beta^*$，标准误要用三明治或配对 bootstrap（因为模型错时残差含有非线性部分，表现为异方差）。</p>
+  <p class="exam">讲义：<a href="../Lecture/L04-assumptions-diagnostics.html#s6">L04 §6</a></p>
+
+  <h3 id="g3-6">3.6 GLS 与 WLS</h3>
+  $$\hat\beta_{\text{GLS}}=(X^\top\Sigma^{-1}X)^{-1}X^\top\Sigma^{-1}y$$
+  <p>等价于先「白化」：$\Sigma=LL^\top$，把 $y$、$X$ 左乘 $L^{-1}$，变换后误差独立同方差，再做 OLS。<b>WLS</b> 是 $\Sigma$ 对角的特例，权重 $w_i=1/\Var(\varepsilon_i)$。怎么选权重：比率或组均值数据，方差 $\propto1/n_i$，权重 $\propto n_i$；方差随拟合值增大，可以先拟合 OLS 再用残差估计方差函数。</p>
+  <p class="exam"><b>考法</b>：2025 第 7 题（按县的发病率 → WLS）。讲义：<a href="../Lecture/L04-assumptions-diagnostics.html#s7">L04 §7</a></p>
+
+  <h3 id="g3-7">3.7 标准化和删除残差；杠杆、离群、影响；Cook 距离</h3>
+  <p>残差方差 $\Var(e_i)=\sigma^2(1-h_{ii})$ 不相等，所以要标准化：</p>
+  $$r_i=\frac{e_i}{\hat\sigma\sqrt{1-h_{ii}}},\qquad t_i=\frac{e_i}{\hat\sigma_{(i)}\sqrt{1-h_{ii}}}\sim t_{n-p-1}\ (\text{删除/学生化残差})$$
+  <ul>
+    <li><b>杠杆</b> $h_{ii}$：$x_i$ 有多极端；$h_{ii}\gt2p/n$ 算高。</li>
+    <li><b>离群</b>：$|r_i|$ 或 $|t_i|$ 大（&gt; 2 或 3）。</li>
+    <li><b>影响</b>：删掉它拟合变多少。Cook 距离 $D_i=\frac{r_i^2}{p}\cdot\frac{h_{ii}}{1-h_{ii}}$，残差大<b>且</b>杠杆大才大。$D_i\gt4/n$ 留意，$\gt1$ 很强。</li>
+  </ul>
+  <p class="exam"><b>考法</b>：给 $r_i,h_{ii},p$ 算 Cook 距离；判断高杠杆点是否一定有影响（不一定）。讲义：<a href="../Lecture/L04-assumptions-diagnostics.html#s9">L04 §9–§12</a></p>
+
+  <h3 id="g3-8">3.8 共线性</h3>
+  <p><b>后果</b>：系数标准误变大、估计不稳定、符号可能反直觉；对预测和整体拟合影响不大。</p>
+  $$\mathrm{VIF}_j=\frac{1}{1-R_j^2}\quad(R_j^2:\ x_j\text{ 对其他 }x\text{ 回归的 }R^2),\qquad \SE(\hat\beta_j)\ \text{被放大}\ \sqrt{\mathrm{VIF}_j}\ \text{倍}$$
+  <p>VIF &gt; 5–10 算严重。<b>条件数</b> $\kappa=\sqrt{\lambda_{\max}/\lambda_{\min}}$（$X^\top X$ 的特征值），&gt; 30 算严重。<b>补救</b>：删除或合并相关变量、主成分回归、岭回归、收集更多数据。</p>
+  <p class="exam">讲义：<a href="../Lecture/L04-assumptions-diagnostics.html#s15">L04 §15</a>、<a href="../Lecture/L03-linear-models-inference.html#s11">L03 §11</a></p>
+</section>
+
+<!-- ============ 4 ============ -->
+<section id="g4">
+  <h2><span class="num">4</span>稳健回归与 bootstrap</h2>
+
+  <h3 id="g4-1">4.1 分位数回归；中位数回归与绝对损失</h3>
+  <p>$\tau$ 分位数回归最小化检验损失 $\sum\rho_\tau(y_i-x_i^\top\beta)$，$\rho_\tau(u)=u(\tau-I\{u\lt0\})$：正残差权重 $\tau$，负残差权重 $1-\tau$。系数解释：$x$ 增加一个单位，$Y$ 的<b>条件 $\tau$ 分位数</b>变化多少。$\tau=0.5$ 就是中位数回归 = 最小绝对偏差（LAD）= Laplace 误差下的 MLE，对 $y$ 方向的离群值稳健。不同 $\tau$ 的斜率不同，说明 $x$ 对分布的不同部分作用不同（比如异方差）。</p>
+  <p class="exam">讲义：<a href="../Lecture/L05-robust-regression.html#s2">L05 §2–§3</a></p>
+
+  <h3 id="g4-2">4.2 M 估计</h3>
+  <p>最小化 $\sum\rho(e_i/s)$，$\psi=\rho'$ 衡量每个残差对估计的「拉力」：</p>
+  <div class="table-wrap"><table>
+    <tr><th>损失</th><th>$\psi(u)$</th><th>对离群值</th></tr>
+    <tr><td>平方</td><td>$u$（无界）</td><td>不稳健，离群点拉力无限</td></tr>
+    <tr><td>绝对</td><td>$\mathrm{sign}(u)$</td><td>稳健，拉力恒定</td></tr>
+    <tr><td>Huber（$c\approx1.345$）</td><td>$|u|\le c$ 时 $u$，否则 $\pm c$</td><td>中间像平方，两端像绝对</td></tr>
+    <tr><td>Bisquare（Tukey）</td><td>$u(1-(u/c)^2)^2$，$|u|\gt c$ 时 0</td><td>再下降：极端点被完全忽略</td></tr>
+  </table></div>
+  <p><b>为什么抗离群</b>：$\psi$ 有界，离群点的拉力有上限。但只对 $y$ 方向的离群稳健，对高杠杆点不一定。<b>尺度估计</b>：残差要先除以稳健尺度 $s=\mathrm{MAD}/0.6745$，否则 $c$ 没有意义。<b>IRLS</b>：权重 $w_i=\psi(u_i)/u_i$，反复做 WLS 直到收敛。</p>
+  <p class="exam"><b>考法</b>：算 Huber 的 $\psi$ 和权重；哪种损失会完全忽略极端点（bisquare）。讲义：<a href="../Lecture/L05-robust-regression.html#s4">L05 §4–§5</a></p>
+
+  <h3 id="g4-3">4.3 基于模型的稳健回归</h3>
+  <p>思路：选一个误差分布，MLE 对应的负对数似然就是损失函数。正态 ↔ 平方损失；Laplace ↔ 绝对损失；$t_\nu$ ↔ $\frac{\nu+1}{2}\log(1+u^2/\nu)$（ψ 有界且再下降，自由度越小越稳健）；污染模型 $(1-\varepsilon)N(0,\sigma^2)+\varepsilon G$（大部分正常，少部分来自方差很大的分布 $G$）。</p>
+  <p class="exam"><b>考法</b>：给误差分布配损失函数。讲义：<a href="../Lecture/L05-robust-regression.html#s12">L05 §12</a></p>
+
+  <h3 id="g4-4">4.4 Bootstrap：配对 vs 残差；什么时候失效</h3>
+  <p>思想：用经验分布 $\hat F$ 代替未知的总体分布，重抽样 $B$ 次，每次重新估计，$\hat\theta^*$ 的标准差就是 SE，百分位数给出 CI。</p>
+  <div class="table-wrap"><table>
+    <tr><th></th><th>配对（random-$x$）</th><th>残差（fixed-$x$）</th></tr>
+    <tr><td>怎么做</td><td>有放回地重抽 $(x_i,y_i)$ 对</td><td>$X$ 不动，$y^*=\hat y+e^*$，$e^*$ 从残差中重抽</td></tr>
+    <tr><td>假设</td><td>观测独立同分布；容许异方差和模型误设</td><td>模型正确、误差同方差、可交换</td></tr>
+    <tr><td>适用</td><td>观测数据，$X$ 是随机抽来的</td><td>实验设计，$X$ 固定</td></tr>
+  </table></div>
+  <p><b>失效</b>：估计极值（最大值、最小值）；重尾分布没有有限方差；样本很小；数据相关（时间序列要用 block bootstrap）；参数在边界上。</p>
+  <p class="exam"><b>考法</b>：2025 第 19 题（固定设计 → 残差 bootstrap）。讲义：<a href="../Lecture/L05-robust-regression.html#s7">L05 §7–§11</a></p>
+
+  <h3 id="g4-5">4.5 测量误差；总体最小二乘</h3>
+  <ul>
+    <li><b>$X$ 有误差</b>（$W=X+U$）：系数被拉向 0（衰减偏误），$\hat\beta\to\beta\frac{\sigma_x^2}{\sigma_x^2+\sigma_u^2}$；$R^2$ 平均变小。$W^\top W\approx X^\top X+n\sigma_u^2I$，近似岭回归。更多数据<b>不能</b>消除这个偏误。</li>
+    <li><b>$Y$ 有误差</b>：相当于误差方差变大，系数仍无偏，只是更不精确。</li>
+    <li><b>总体最小二乘（TLS）</b>：最小化点到直线的<b>正交</b>距离（OLS 最小化竖直距离），适合 $x$、$y$ 都有误差且误差方差相近的情况。解是 $[X\ y]$ 最小奇异值对应的右奇异向量。</li>
+  </ul>
+  <p class="exam"><b>考法</b>：2025 第 20 题（官方只选「偏向 0」）；算衰减后的系数。讲义：<a href="../Lecture/L05-robust-regression.html#s13">L05 §13–§14</a></p>
+</section>
+
+<!-- ============ 5 ============ -->
+<section id="g5">
+  <h2><span class="num">5</span>多重检验</h2>
+
+  <h3 id="g5-1">5.1 两类错误；FWER</h3>
+  <p>第一类错误：$H_0$ 为真却拒绝，概率 $\alpha$；第二类错误：$H_0$ 为假却没拒绝，概率 $\beta$，功效 $1-\beta$。</p>
+  <p>同时做 $m$ 个检验，FWER = 至少犯一次第一类错误的概率 $=P(V\ge1)$。$m$ 个独立检验、每个 $\alpha=0.05$ 时 $\mathrm{FWER}=1-(1-\alpha)^m$，$m=20$ 时约 0.64。</p>
+  <p class="exam">讲义：<a href="../Lecture/L06-multiple-testing.html#s1">L06 §1–§2</a></p>
+
+  <h3 id="g5-2">5.2 Bonferroni、Scheffé；同时区间与数据窥探；LSD</h3>
+  <ul>
+    <li><b>Bonferroni</b>：每个检验用 $\alpha/m$。由 $P(\cup A_i)\le\sum P(A_i)$ 得到，对任何依赖结构都控制 FWER $\le\alpha$，检验多时很保守。</li>
+    <li><b>Scheffé</b>：对<b>所有</b>线性组合（对比）同时成立，乘数 $\sqrt{qF_{q,n-p,1-\alpha}}$（$q$ 是对比空间的维数，单因子 $k$ 组时 $q=k-1$）。检验很多对比、或者看完数据才决定检验哪个时用它。</li>
+    <li><b>数据窥探</b>：先看数据再挑「看起来显著」的比较，隐含地做了很多次检验，必须用同时方法（Scheffé）才合法。</li>
+    <li><b>LSD</b>：先做整体 F 检验，显著了再做普通 t 检验。只在<b>完全零假设</b>（所有组都相同）下控制 FWER；部分组相同时不再保证。</li>
+  </ul>
+  <p class="exam">讲义：<a href="../Lecture/L06-multiple-testing.html#s3">L06 §3–§6</a></p>
+
+  <h3 id="g5-3">5.3 FDP、FDR、Benjamini–Hochberg</h3>
+  <p>$\mathrm{FDP}=V/\max(R,1)$：发现中假发现的比例（一个随机变量）；$\mathrm{FDR}=E[\mathrm{FDP}]$。FDR 比 FWER 宽松（FDR ≤ FWER），检验很多时能发现更多。</p>
+  <p><b>BH 步骤</b>（会手算）：</p>
+  <ol>
+    <li>把 $m$ 个 p 值从小到大排：$p_{(1)}\le\cdots\le p_{(m)}$；</li>
+    <li>找<b>最大</b>的 $k$ 使 $p_{(k)}\le\frac{k}{m}\alpha$；</li>
+    <li>拒绝 $p_{(1)},\dots,p_{(k)}$ 对应的假设（中间某些没过线也一起拒绝）。</li>
+  </ol>
+  <p><b>保证</b>：p 值独立（或正相关）时 $\mathrm{FDR}\le\frac{m_0}{m}\alpha=\pi_0\alpha\le\alpha$。</p>
+  <p class="exam"><b>考法</b>：给 10 个 p 值，问 BH 和 Bonferroni 各拒绝几个。讲义：<a href="../Lecture/L06-multiple-testing.html#s7">L06 §7</a>、<a href="../Lecture/L06-multiple-testing.html#s9">§9</a></p>
+
+  <h3 id="g5-4">5.4 两组模型、pFDR、Storey 的 q 值</h3>
+  <p>零假设下 p 值服从 $U(0,1)$（连续检验统计量时），所以 $P(p\le t|H_0)=t$。所有 p 值的分布是混合：$f(p)=\pi_0\cdot1+(1-\pi_0)f_1(p)$，备择下的 $f_1$ 集中在 0 附近（常用 Beta 分布描述，均值 $\frac{a}{a+b}$）。</p>
+  $$\mathrm{pFDR}(t)=P(H_0\mid p\le t)=\frac{\pi_0t}{\pi_0t+(1-\pi_0)F_1(t)}$$
+  <p><b>估计 $\pi_0$</b>：p 值大的部分（右尾）几乎全是零假设，而零假设的 p 值是均匀的：$\hat\pi_0(\lambda)=\frac{\#\{p_i\gt\lambda\}}{m(1-\lambda)}$。因为右尾也混有少量备择，这个估计偏大（保守）。</p>
+  <p><b>q 值</b>：$q(p_i)=\min_{t\ge p_i}\mathrm{pFDR}(t)$，即「拒绝这个及所有更小的 p 值时，最小能达到的 pFDR」。拒绝所有 $q\le\alpha$ 的假设。</p>
+  <p class="exam"><b>考法</b>：2025 简答 2（pFDR 公式）；给 $\pi_0$、$F_1(t)$ 算 pFDR；给右尾计数算 $\hat\pi_0$。讲义：<a href="../Lecture/L06-multiple-testing.html#s8">L06 §8</a>、<a href="../Lecture/L06-multiple-testing.html#s10">§10–§11</a></p>
+
+  <h3 id="g5-5">5.5 p-hacking、分岔路径、可重复性</h3>
+  <p><b>p-hacking</b>：不断换分析方法（换变量、删数据、换子组）直到 p &lt; 0.05。<b>分岔路径</b>（garden of forking paths）：即使只做了一次分析，「如果数据不一样我会做别的分析」本身就是隐含的多重比较。对策：<b>预注册</b>（数据收集前写下分析计划）、<b>样本拆分</b>（一半数据用来探索、另一半独立检验）、报告所有尝试过的分析、重复研究。</p>
+  <p class="exam">讲义：<a href="../Lecture/L06-multiple-testing.html#s12">L06 §12–§13</a></p>
+</section>
+
+<!-- ============ 6 ============ -->
+<section id="g6">
+  <h2><span class="num">6</span>变量选择、正则化与非线性</h2>
+
+  <h3 id="g6-1">6.1 偏差–方差权衡；算估计量的偏差、方差、MSE</h3>
+  $$\mathrm{MSE}(\hat\theta)=E(\hat\theta-\theta)^2=\big(E\hat\theta-\theta\big)^2+\Var(\hat\theta)$$
+  <p>模型越复杂，偏差越小、方差越大；目标是两者之和最小。<b>算法</b>：先把估计量写成已知估计量的函数（比如 $\hat\beta_R=\hat\beta_{OLS}/(1+\lambda)$），再用 $E[c\hat\theta]=cE\hat\theta$、$\Var(c\hat\theta)=c^2\Var\hat\theta$。James–Stein：$p\ge3$ 个均值同时估计时，往 0 收缩的估计总 MSE 一致小于 MLE，是「有偏但更准」的经典例子。</p>
+  <p class="exam"><b>考法</b>：2025 简答 3b；给一个收缩估计量算 MSE 并比较。讲义：<a href="../Lecture/L07-regularization.html#s4">L07 §4</a></p>
+
+  <h3 id="g6-2">6.2 比较模型：嵌套 F、AIC、BIC</h3>
+  $$\mathrm{AIC}=-2\log L+2p,\qquad \mathrm{BIC}=-2\log L+p\log n\qquad(\text{高斯：}-2\log L=n\log(\RSS/n)+c)$$
+  <p>都是越小越好，不要求嵌套，但要同一个响应变量和同一份数据。$n\ge8$ 时 $\log n\gt2$，BIC 罚得更重、选更小的模型。BIC 是一致的（大样本下选中真模型），适合找真模型；AIC 近似最小化期望 KL 距离，适合预测。</p>
+  <p><b>和假设检验比较</b>（$y_i\sim N(\mu,1)$，比较 $\mu=0$ 和 $\mu\ne0$）：三种规则都是「$\sqrt n|\bar y|\gt c$ 时选大模型」，检验 $c=1.96$，AIC $c=\sqrt2$（相当于 $\alpha\approx0.157$，更宽松），BIC $c=\sqrt{\log n}$（$\alpha\to0$，越来越保守）。</p>
+  <p class="exam"><b>考法</b>：2025 第 15 题；算 AIC/BIC 阈值。讲义：<a href="../Lecture/L07-regularization.html#s2">L07 §2–§3</a></p>
+
+  <h3 id="g6-3">6.3 验证集、留一法、$k$ 折交叉验证；LOO 捷径</h3>
+  <p><b>验证集</b>：一次性把数据分成训练和测试，简单但浪费数据、结果依赖划分。<b>$k$ 折</b>：分成 $k$ 份轮流当测试集，拟合 $k$ 次，有随机性。<b>LOO</b>：$k=n$，每次留一个点，没有随机性、偏差小但方差大。线性平滑器有捷径，只需拟合一次：</p>
+  $$\mathrm{CV}_{\text{LOO}}=\frac1n\sum_{i=1}^n\Big(\frac{y_i-\hat y_i}{1-h_{ii}}\Big)^2,\qquad \mathrm{GCV}=\frac1n\sum\Big(\frac{y_i-\hat y_i}{1-\mathrm{tr}(S)/n}\Big)^2$$
+  <p><b>1se 规则</b>：在 CV 误差离最小值不超过一个标准误的模型里，选最简单的。</p>
+  <p class="exam"><b>考法</b>：给残差和杠杆算 LOO 残差；$k$ 折和 LOO 的比较。讲义：<a href="../Lecture/L07-regularization.html#s5">L07 §5</a></p>
+
+  <h3 id="g6-4">6.4 最优子集与逐步回归</h3>
+  <p>最优子集：$p-1$ 个候选变量有 $2^{p-1}$ 个模型，每个大小选 RSS 最小的，再用 AIC/BIC/CV 在不同大小间选；$p$ 大时算不动。前向（从空模型逐个加）/后向（从全模型逐个删）逐步回归：贪心算法，只拟合 $O(p^2)$ 个模型，不保证找到最优子集。</p>
+  <p class="exam">讲义：<a href="../Lecture/L07-regularization.html#s6">L07 §6</a></p>
+
+  <h3 id="g6-5">6.5 岭回归</h3>
+  $$\hat\beta_R=\arg\min\|y-X\beta\|^2+\lambda\|\beta\|_2^2=(X^\top X+\lambda I)^{-1}X^\top y$$
+  <ul>
+    <li>推导：对 $\beta$ 求导 $-2X^\top(y-X\beta)+2\lambda\beta=0$。</li>
+    <li><b>标准化</b>：惩罚依赖单位，所以先把 $X$ 标准化；截距不罚（先中心化 $y$）。</li>
+    <li>$\lambda=0$ 回到 OLS，$\lambda\to\infty$ 时系数趋于 0；$\lambda\gt0$ 时一定可逆，即使 $p\gt n$；系数不会恰好为 0（不做变量选择）。</li>
+    <li><b>正交设计</b> $X^\top X=I$：$\hat\beta_R=\frac{\hat\beta_{OLS}}{1+\lambda}$，偏差 $-\frac{\lambda}{1+\lambda}\beta$，方差 $\frac{\sigma^2}{(1+\lambda)^2}$，MSE $=\frac{\lambda^2\beta^2+\sigma^2}{(1+\lambda)^2}$。比 OLS 好 $\iff\beta^2\lt\sigma^2\frac{2+\lambda}{\lambda}$；$\lambda=1$ 时 $|\beta|\lt\sigma\sqrt3$。</li>
+    <li>总存在某个 $\lambda\gt0$ 使岭的 MSE 小于 OLS。</li>
+  </ul>
+  <p class="exam"><b>考法</b>：2025 简答 3（全套）。讲义：<a href="../Lecture/L07-regularization.html#s7">L07 §7</a></p>
+
+  <h3 id="g6-6">6.6 Lasso、弹性网；几何；三种阈值</h3>
+  <p><b>Lasso</b>：$\min\RSS+\lambda\|\beta\|_1$，没有闭式解（用坐标下降），会把一些系数恰好压到 0，同时完成估计和变量选择。<b>几何</b>：$\ell_1$ 约束是菱形，尖角在坐标轴上，RSS 的椭圆等高线容易先碰到尖角；$\ell_2$ 是圆，没有尖角。</p>
+  <div class="table-wrap"><table>
+    <tr><th>正交设计下</th><th>公式</th><th>行为</th></tr>
+    <tr><td>最优子集（硬阈值）</td><td>$\hat\beta\,I(|\hat\beta|\ge c)$</td><td>小的砍为 0，大的不变（不连续）</td></tr>
+    <tr><td>岭（等比例收缩）</td><td>$\hat\beta/(1+\lambda)$</td><td>都乘同一个因子，永不为 0</td></tr>
+    <tr><td>Lasso（软阈值）</td><td>$\mathrm{sign}(\hat\beta)(|\hat\beta|-\lambda)_+$</td><td>$|\hat\beta|\le\lambda$ 变 0，其余都减 $\lambda$</td></tr>
+  </table></div>
+  <p>（软阈值的 $\lambda$ 对应目标 $\frac12\RSS+\lambda\|\beta\|_1$；写成 $\RSS+\lambda\|\beta\|_1$ 时阈值是 $\lambda/2$。）</p>
+  <p><b>弹性网</b>：$\RSS+\lambda[\alpha\|\beta\|_1+(1-\alpha)\|\beta\|_2^2]$，$\alpha=1$ 是 lasso，$\alpha=0$ 是岭。变量高度相关时 lasso 常只挑一个，弹性网会把<b>一组相关变量一起保留</b>。所有收缩估计都有偏，$\lambda$、$\alpha$ 都要 CV 选。</p>
+  <p class="exam"><b>考法</b>：2025 第 16 题；给 $\hat\beta_{OLS}$ 和 $\lambda$ 算三种阈值的结果。讲义：<a href="../Lecture/L07-regularization.html#s8">L07 §8–§9</a></p>
+
+  <h3 id="g6-7">6.7 岭 vs 主成分回归；有效自由度；最小范数回归</h3>
+  <p>$X=UDV^\top$。OLS 在每个主成分方向完整保留；岭在第 $j$ 个方向乘 $\frac{d_j^2}{d_j^2+\lambda}$（奇异值越小压得越狠，连续收缩）；PCR 前 $k$ 个乘 1、其余乘 0（硬截断）。PCR 的风险：方差小的主成分可能恰好最能预测 $y$。</p>
+  $$\mathrm{df}(\lambda)=\mathrm{tr}(H_\lambda)=\sum_j\frac{d_j^2}{d_j^2+\lambda}\quad(\lambda=0\text{ 时为 }p)$$
+  <p><b>最小范数回归</b>：$p\gt n$ 时方程欠定，有无穷多个 $\beta$ 使 $X\beta=y$；取 $\|\beta\|_2$ 最小的那个，$\hat\beta_{mn}=X^\top(XX^\top)^{-1}y$，是岭回归 $\lambda\to0^+$ 的极限，和深度学习的 double descent 有关。</p>
+  <p class="exam"><b>考法</b>：给奇异值算岭的有效自由度。讲义：<a href="../Lecture/L07-regularization.html#s10">L07 §10</a></p>
+
+  <h3 id="g6-8">6.8 多项式、基展开、样条</h3>
+  <p><b>基展开</b>：$Y=\sum_m\beta_mh_m(X)+\varepsilon$，对 $\beta$ 线性，所以仍是线性模型。多项式是全局的，高次时两端剧烈摆动（方差大）。</p>
+  <p><b>回归样条</b>（截断幂基）：$M$ 阶（三次 $M=4$）、$K$ 个结点的基是 $1,x,\dots,x^{M-1}$ 和 $(x-\xi_\ell)_+^{M-1}$，共 $M+K$ 个；三次样条有 $K+4$ 个，在结点处二阶导连续（因为 $(x-\xi)_+^3$ 在 $\xi$ 处的函数值、一阶、二阶导都是 0）。</p>
+  <p><b>自然样条</b>：额外要求边界结点之外是线性的，两端各少 2 个自由度，$K$ 个结点只有 $K$ 个基；边界外更稳定。R 的 <code>ns(x, df=4)</code> 给 4 列（3 个内部结点）。</p>
+  <p class="exam"><b>考法</b>：数基函数个数；三次样条和自然样条的区别。讲义：<a href="../Lecture/L07-regularization.html#s12">L07 §12–§13</a></p>
+
+  <h3 id="g6-9">6.9 平滑样条</h3>
+  $$\min_f\sum(y_i-f(x_i))^2+\lambda\int f''(t)^2dt$$
+  <p>解唯一：以不重复的 $x$ 为结点的自然三次样条。$\lambda=0$ 插值（任何过所有点的曲线都可以），$\lambda=\infty$ 只剩直线（$f''=0$）。写成 $\hat\beta=(N^\top N+\lambda\Omega)^{-1}N^\top y$，是广义岭回归。</p>
+  <p><b>平滑矩阵</b> $S_\lambda=N(N^\top N+\lambda\Omega)^{-1}N^\top$，$\hat y=S_\lambda y$：对称；特征值在 $(0,1]$，其中两个等于 1（常数和线性函数不受罚）；<b>不幂等</b>（$S^2\preceq S$，和投影矩阵 H 不同）；有效自由度 $\mathrm{tr}(S_\lambda)$ 在 2 到 $n$ 之间。2025 官方答案不选「一定满秩」。$\lambda$ 常用 GCV 选。</p>
+  <p class="exam"><b>考法</b>：2025 第 17 题。讲义：<a href="../Lecture/L07-regularization.html#s14">L07 §14</a></p>
+
+  <h3 id="g6-10">6.10 核岭回归与核技巧</h3>
+  <p>把 $x$ 映射到高维（甚至无穷维）特征 $\Phi(x)$ 再做岭回归。用恒等式 $(\Phi^\top\Phi+\lambda I)^{-1}\Phi^\top=\Phi^\top(\Phi\Phi^\top+\lambda I)^{-1}$，预测变成</p>
+  $$\hat y(x^*)=K(x^*,x)\,(K+\lambda I)^{-1}y,\qquad K(x,x')=\Phi(x)^\top\Phi(x')$$
+  <p>只需要求 $n\times n$ 的逆。<b>核技巧</b>：公式里 $\Phi$ 只以内积出现，直接指定核函数 $K$ 就行，从不显式计算 $\Phi$。高斯核 $K=e^{-|x-x'|^2/\ell}$ 对应无穷维特征；带宽 $\ell$ 小 → 曲线扭曲，$\ell$ 大 → 过平。</p>
+  <p class="exam"><b>考法</b>：2025 第 18 题（「核技巧」的定义）。讲义：<a href="../Lecture/L07-regularization.html#s15">L07 §15</a></p>
+</section>
+
+<!-- ============ 7 ============ -->
+<section id="g7">
+  <h2><span class="num">7</span>因果与混杂</h2>
+  <div class="box plain"><span class="label">说明</span>
+    <p>7.6–7.11 的内容在老师还没上传的 causality part 2 里，这里按标准教材（Pearl；Cinelli, Forney &amp; Pearl）整理。老师的具体例子（比如篮球的辛普森悖论）以课件为准。</p>
+  </div>
+
+  <h3 id="g7-1">7.1 预测 vs 因果；看 vs 做</h3>
+  <p>$E[Y|Z=z]$：在<b>观测到</b> $Z=z$ 的人里 $Y$ 平均多少（关联，用回归和 predict 回答）。$E[Y|do(Z=z)]$：<b>把</b> $Z$ 设为 $z$ 后 $Y$ 平均多少（干预）。只要有别的因素同时影响 $Z$ 和 $Y$，两者就不同。</p>
+  <p class="exam">讲义：<a href="../Lecture/L08-causality.html#s2">L08 §2</a></p>
+
+  <h3 id="g7-2">7.2 潜在结果；ATE、ATT；根本问题；SUTVA；选择偏差</h3>
+  <p>$Y_i(1)$、$Y_i(0)$：第 $i$ 个人接受/不接受处理时会有的结果。个体效应 $\tau_i=Y_i(1)-Y_i(0)$；$\mathrm{ATE}=E[Y(1)-Y(0)]$；$\mathrm{ATT}=E[Y(1)-Y(0)|Z=1]$。</p>
+  <p><b>根本问题</b>：每个人只能观测一个，$Y_i=Z_iY_i(1)+(1-Z_i)Y_i(0)$，因果推断是缺失数据问题。<b>SUTVA</b>：无干扰（别人的处理不影响我）+ 一致性（处理只有一个版本，所以 $Y_i=Y_i(Z_i)$）。</p>
+  $$\underbrace{E[Y|Z{=}1]-E[Y|Z{=}0]}_{\text{朴素差}}=\underbrace{E[Y(1)-Y(0)|Z{=}1]}_{\text{ATT}}+\underbrace{E[Y(0)|Z{=}1]-E[Y(0)|Z{=}0]}_{\text{选择偏差}}$$
+  <p class="exam"><b>考法</b>：给潜在结果表算 ATE、ATT、朴素差和选择偏差（阿司匹林例子：$1.67=-0.33+2$）。讲义：<a href="../Lecture/L08-causality.html#s3">L08 §3–§4</a></p>
+
+  <h3 id="g7-3">7.3 随机化；无混杂与重叠；倾向分</h3>
+  <p><b>随机化</b>：$(Y(0),Y(1))\indep Z$，选择偏差为 0，均值差是 ATE 的无偏估计（此时 ATT = ATE）。注意 $Z$ 独立于<b>潜在</b>结果，不独立于观测到的 $Y$（处理有效时 $Y$ 和 $Z$ 相关）。</p>
+  <p><b>观测研究</b>需要两个假设：无混杂 $(Y(0),Y(1))\indep Z|X$（同样 $X$ 的人里处理像随机分配；<b>不可检验</b>）；重叠 $0\lt e(x)\lt1$，$e(x)=P(Z=1|X=x)$ 是倾向分（每类人都可能被处理或不被处理）。</p>
+  <p class="exam">讲义：<a href="../Lecture/L08-causality.html#s5">L08 §5–§6</a></p>
+
+  <h3 id="g7-4">7.4 识别：g 公式与 IPW</h3>
+  $$E[Y(z)]=E\big\{E[Y|Z=z,X]\big\}=\int\mu(z,x)f(x)\,dx\qquad(\text{迭代期望}\to\text{无混杂}\to\text{一致性})$$
+  <p>若 $\mu(z,x)=\tau z+x^\top\beta$，ATE $=\tau$，就是 <code>lm(y ~ z + x)</code> 里 $z$ 的系数。</p>
+  $$\hat\tau_{\text{IPW}}=\frac1n\sum_i\Big[\frac{Z_iY_i}{\hat e(X_i)}-\frac{(1-Z_i)Y_i}{1-\hat e(X_i)}\Big]$$
+  <p>关键一步：$E\big[\frac{ZY}{e(X)}\big]=E\big[\frac{E[Z|X]\,E[Y(1)|X]}{e(X)}\big]=E[Y(1)]$。加权造出 $Z\indep X$ 的伪总体。$\hat e$ 接近 0 或 1 时权重爆炸、方差很大。回归法需要结果模型对，IPW 需要倾向分模型对。</p>
+  <p class="exam"><b>考法</b>：几个单位算 IPW 估计；证明里哪一步用了哪个假设。讲义：<a href="../Lecture/L08-causality.html#s7">L08 §7–§8</a></p>
+
+  <h3 id="g7-5">7.5 DAG、结构因果模型、do 操作；叉、链、对撞；d-分离</h3>
+  <p>DAG：箭头 $A\to B$ 表示 $A$ 可以直接影响 $B$。SCM：每个变量一个方程 $V=f_V(\mathrm{pa}(V),\varepsilon_V)$。$do(Z=z)$：把 $Z$ 的方程换成常数，删除所有指向 $Z$ 的箭头。</p>
+  <div class="table-wrap"><table>
+    <tr><th></th><th>叉 $Z\leftarrow X\to Y$</th><th>链 $Z\to M\to Y$</th><th>对撞 $Z\to C\leftarrow Y$</th></tr>
+    <tr><td>不控制中间点</td><td>通</td><td>通</td><td>堵</td></tr>
+    <tr><td>控制中间点（或对撞点的后代）</td><td>堵</td><td>堵</td><td>通</td></tr>
+  </table></div>
+  <p>$S$ 堵住 $Z$、$Y$ 之间所有路径 ⇒ $Z\indep Y|S$（d-分离）。关联沿所有通的路径传递；因果效应只沿从 $Z$ 出发的有向路径传递。</p>
+  <p class="exam">讲义：<a href="../Lecture/L08-causality.html#s9">L08 §9–§11</a></p>
+
+  <h3 id="g7-6">7.6 混杂、中介、对撞；选择偏差；M-bias；后代与代理；辛普森悖论</h3>
+  <ul>
+    <li><b>混杂</b>（共同原因）要控制；<b>中介</b>（在因果路径上）要总效应就不控制；<b>对撞点</b>（共同结果）永远不控制。</li>
+    <li><b>选择偏差</b>：只分析入选样本 = 以「入选」为条件；入选受 $Z$ 和 $Y$ 共同影响时就是对撞偏差（2025 第 14 题：住院病人中两种病负相关）。</li>
+    <li><b>M-bias</b>：$Z\leftarrow U_1\to X\leftarrow U_2\to Y$。$X$ 发生在处理之前、和 $Z$、$Y$ 都相关，看起来像混杂，实际上是对撞点：路径本来堵着，控制 $X$ 反而打开。说明「处理前的变量都可以控制」不成立。</li>
+    <li><b>后代</b>：控制对撞点的后代也会部分打开路径；控制中介的后代会部分堵住因果路径。<b>代理</b>：混杂 $U$ 测不到时，控制它的代理（$U\to W$）只能部分去除混杂。</li>
+    <li><b>辛普森悖论</b>：整体关联方向和每个分组内相反。Berkeley 录取：总体男生录取率高于女生，按院系分开后大多数院系女生不低于男生，因为女生更多申请录取率低的院系。<b>该不该分层由因果图决定</b>：院系是性别→录取路径上的中介时，问总效应就不该分层；问院系内部是否歧视（直接效应）才分层。</li>
+  </ul>
+
+  <h3 id="g7-7">7.7 后门准则；有效调整集；好、坏、中性的控制变量</h3>
+  <p><b>后门准则</b>：$S$ 是有效调整集，如果 (i) $S$ 不含 $Z$ 的后代；(ii) $S$ 堵住所有指向 $Z$ 的后门路径。此时 $E[Y|do(z)]=\sum_sE[Y|z,s]P(s)$（g 公式）。</p>
+  <p><b>做题步骤</b>：列出 $Z$、$Y$ 之间所有路径 → 标出后门路径 → 用非对撞节点堵住每条后门 → 检查没有控制中介、对撞点及它们的后代。题目问「最小」调整集时选元素最少的那个。</p>
+  <div class="table-wrap"><table>
+    <tr><th>变量位置</th><th>控制它</th><th>对精度</th></tr>
+    <tr><td>混杂</td><td>好（必须）</td><td>—</td></tr>
+    <tr><td>只影响 $Y$（$W\to Y$）</td><td>中性（不引入偏差）</td><td><b>提高</b>：解释掉 $Y$ 的部分方差，SE 变小</td></tr>
+    <tr><td>只影响 $Z$（$W\to Z$，工具型）</td><td>中性（不引入偏差）</td><td><b>降低</b>：吃掉 $Z$ 的变化，SE 变大</td></tr>
+    <tr><td>中介（问总效应）、对撞点、$Y$ 的后代、M-bias 的 $X$</td><td>坏（引入偏差）</td><td>—</td></tr>
+  </table></div>
+
+  <h3 id="g7-8">7.8 总效应、直接效应、间接效应</h3>
+  <p>线性 SCM $M=aZ+\varepsilon_M$，$Y=cZ+bM+\varepsilon_Y$：总效应 $c+ab$（<code>lm(y ~ z)</code>，无混杂时），直接效应 $c$（<code>lm(y ~ z + m)</code>），间接效应 $ab$。</p>
+  <p>潜在结果写法 $Y(z,m)$：受控直接效应 $E[Y(1,m)-Y(0,m)]$；自然直接效应 $\mathrm{NDE}=E[Y(1,M(0))-Y(0,M(0))]$；自然间接效应 $\mathrm{NIE}=E[Y(1,M(1))-Y(1,M(0))]$；总效应 = NDE + NIE。</p>
+
+  <h3 id="g7-9">7.9 遗漏变量偏误；更多数据救不了混杂</h3>
+  $$\text{真模型 }Y=\beta_0+\beta_1Z+\beta_2X+\varepsilon,\ \text{漏掉 }X:\quad E[\hat\beta_1^{\text{short}}]=\beta_1+\beta_2\delta,\quad \delta=\frac{\Cov(Z,X)}{\Var(Z)}$$
+  <p>偏误 = 「$X$ 对 $Y$ 的效应」×「$X$ 与 $Z$ 的关联」，任一为 0 则无偏误。$n\to\infty$ 时 $\hat\beta_1^{\text{short}}$ 收敛到<b>错误的</b>值 $\beta_1+\beta_2\delta$：样本量只降低方差，不降低偏差，标准误越小反而越自信地给出错误答案。L08 模拟：$1+3\times\frac25=2.2$。</p>
+
+  <h3 id="g7-10">7.10 箭头从哪来；缺失的箭头是假设；Markov 等价</h3>
+  <p>箭头来自领域知识、时间顺序（原因在前）、实验，不是从数据里算出来的。<b>画一条箭头只是说「可能有影响」，不画才是强假设</b>（断言没有直接影响），识别靠的就是这些缺失的箭头。</p>
+  <p><b>Markov 等价</b>：$X\to Y\to Z$、$X\leftarrow Y\leftarrow Z$、$X\leftarrow Y\to Z$ 蕴含相同的条件独立（$X\indep Z|Y$），观测数据无法区分；对撞 $X\to Y\leftarrow Z$ 不同（$X\indep Z$，但 $X\not\indep Z|Y$），可以区分。数据最多确定一个等价类。</p>
+
+  <h3 id="g7-11">7.11 估计：回归调整（g-computation）与 IPW</h3>
+  <p><b>g-computation</b>：先拟合结果模型 $\hat\mu(z,x)$，再对每个人分别代入 $z=1$ 和 $z=0$ 预测，差值取平均：$\widehat{\mathrm{ATE}}=\frac1n\sum_i[\hat\mu(1,X_i)-\hat\mu(0,X_i)]$。线性无交互时就是 $z$ 的系数；有交互时要做这一步平均。<b>IPW</b>：用 logistic 回归估计 $\hat e(x)$，再代入上面的加权公式。两者结合是双重稳健估计（AIPW），任一模型正确即可。</p>
+  <p class="exam">讲义：<a href="../Lecture/L08-causality.html#s7">L08 §7–§8</a></p>
+</section>
+
+</main>
+</div>
+<script src="../assets/main.js"></script>
+</body>
+</html>

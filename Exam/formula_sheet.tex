@@ -1,0 +1,187 @@
+\documentclass[8pt]{extarticle}
+\usepackage[letterpaper,margin=0.22in,top=0.2in,bottom=0.2in]{geometry}
+\usepackage{fontspec}
+\setmainfont{Noto Sans CJK SC}[Scale=0.92]
+\XeTeXlinebreaklocale "zh"
+\XeTeXlinebreakskip = 0pt plus 0.5pt
+\usepackage{amsmath,amssymb,mathtools,bm}
+\usepackage{multicol}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{needspace}
+\setlist{nosep,leftmargin=0.8em,labelsep=0.25em}
+\setlength{\columnsep}{0.12in}
+\setlength{\columnseprule}{0.3pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.4pt}
+\pagestyle{empty}
+\definecolor{hd}{HTML}{1F4E79}
+\definecolor{sub}{HTML}{8B3A0F}
+\newcommand{\sect}[1]{\par\needspace{4\baselineskip}\vspace{1.5pt}{\color{white}\colorbox{hd}{\parbox{\dimexpr\linewidth-2\fboxsep}{\bfseries\small #1}}}\par\vspace{0.6pt}}
+\newcommand{\ttl}[1]{{\color{sub}\bfseries #1}\ }
+\newcommand{\indep}{\perp\!\!\!\perp}
+\newcommand{\nindep}{\not\perp\!\!\!\perp}
+\newcommand{\tr}{\mathrm{tr}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Var}{\mathrm{Var}}
+\newcommand{\Cov}{\mathrm{Cov}}
+\newcommand{\RSS}{\mathrm{RSS}}
+\newcommand{\TSS}{\mathrm{TSS}}
+\newcommand{\SE}{\mathrm{SE}}
+\setlength{\abovedisplayskip}{1pt}\setlength{\belowdisplayskip}{1pt}
+\setlength{\abovedisplayshortskip}{0pt}\setlength{\belowdisplayshortskip}{0pt}
+\renewcommand{\baselinestretch}{0.93}
+\begin{document}
+\fontsize{8.9}{10.2}\selectfont\raggedright
+\begin{multicols*}{3}
+{\centering\bfseries\normalsize PSTAT 220A Final 公式速查（Fall 2026）\par}
+{\centering\scriptsize 全选择题；有 select-all 与短计算。绝对词(always/will/equivalent)有反例就不选\par}
+
+\sect{1. EDA 与可视化}
+\ttl{尺度} nominal(无序类别) $<$ ordinal(有序) $<$ interval(差有意义, 无真零, 如 °C) $<$ ratio(有真零, 比值有意义, 如收入、K)。\\
+\ttl{实验 vs 观测} 随机分配才能直接谈因果；观测研究只能谈关联(除非额外假设)。\\
+\ttl{Tidy} 每行一个观测, 每列一个变量, 每格一个值。宽$\to$长 \texttt{pivot\_longer()}；长$\to$宽 \texttt{pivot\_wider()}。\\
+\ttl{色板} sequential=有序单方向(浅$\to$深)；diverging=有意义中点(0/均值/中位数), 两端都突出；qualitative=无序类别。色盲友好(避免红绿, viridis)+冗余编码(形状/线型/标签)。\\
+\ttl{过度绘制} 减小点、透明度 alpha、抖动、2D 直方图/hexbin、2D 密度。\\
+\ttl{KDE} $\hat f_h(x)=\frac{1}{nh}\sum_i K\!\big(\frac{x-x_i}{h}\big)$；$h$ 大$\Rightarrow$过平滑(偏差大)，$h$ 小$\Rightarrow$锯齿(方差大)。直方图 bin 宽同理。\\
+\ttl{Q-Q 图} 样本分位数 vs 理论分位数；直线=同分布。两端都离线(左下右上)=重尾；凸(右端上翘)=右偏；凹(左端下拖)=左偏；S 形反向=轻尾。\\
+\ttl{KS 检验} $D=\sup_x|\hat F_n(x)-F_0(x)|$；双样本 $\sup|\hat F_1-\hat F_2|$。\\
+\ttl{核平滑(N–W)} $\hat m(x)=\frac{\sum_i K((x-x_i)/h)\,y_i}{\sum_i K((x-x_i)/h)}$ 局部加权平均；边界处只有单侧数据$\Rightarrow$偏差大。\\
+\ttl{沟通} 绝对 vs 相对风险(2\%$\to$1\% 是相对减半、绝对 1 个百分点)；截断坐标轴误导。年龄标准化：$\text{rate}_{std}=\sum_a w_a\,r_a$($w_a$=标准人口年龄构成)。
+
+\sect{2. 线性模型基础}
+\ttl{最优预测} $E[Y|X]=\arg\min_g E[(Y-g(X))^2]$。\textbf{线性}=对参数线性($x^2,\log x$ 可作列)。乘性 $Y=aX^b\epsilon\Rightarrow\log Y=\log a+b\log X+\log\epsilon$(参数须彼此独立)。\\
+\ttl{OLS} 正规方程 $X^\top X\hat\beta=X^\top y$，$\hat\beta=(X^\top X)^{-1}X^\top y$\quad $\hat y=Hy$，$H=X(X^\top X)^{-1}X^\top$\quad $e=(I-H)y$\quad $\RSS=e^\top e$\quad $\hat\sigma^2=\RSS/(n-p)$(无偏)\quad MLE $\hat\sigma^2_{ML}=\RSS/n$。\\
+\ttl{简单回归} $\hat\beta_1=S_{xy}/S_{xx}$，$\hat\beta_0=\bar y-\hat\beta_1\bar x$，$\Var(\hat\beta_1)=\sigma^2/S_{xx}$，$\Var(\hat\beta_0)=\sigma^2(\frac1n+\frac{\bar x^2}{S_{xx}})$；拟合线过 $(\bar x,\bar y)$。\\
+\ttl{帽子矩阵} $n\times n$、对称、幂等($H^2=H$)、特征值 $\in\{0,1\}$、$\mathrm{rank}=\tr(H)=p$、不满秩不可逆、半正定；$I-H$ 也是投影(秩 $n-p$)。杠杆 $h_{ii}\in[1/n,1]$，$\sum h_{ii}=p$，平均 $p/n$。$X^\top e=0$，$\hat y\perp e$。\\
+\ttl{期望/方差} $E\hat\beta=\beta$(只需均值正确 $E[\epsilon|X]=0$ 且 $X$ 满秩)；$\Var(\hat\beta)=\sigma^2(X^\top X)^{-1}$(还需同方差、不相关)。$\Var(e)=\sigma^2(I-H)$。\\
+\ttl{Gauss–Markov} 线性、均值正确、同方差、不相关$\Rightarrow$OLS 是 BLUE(无需正态)。\\
+\ttl{正态误差} OLS=MLE；$\hat\beta\sim N(\beta,\sigma^2(X^\top X)^{-1})$；$\RSS/\sigma^2\sim\chi^2_{n-p}$，与 $\hat\beta$ 独立。OLS$\neq$MLE：非正态误差(Laplace$\to$LAD)、异方差(WLS)、相关误差(GLS)。共线性不影响。\\
+\ttl{分布} $\chi^2_k=\sum_{1}^{k}Z_i^2$(均值 $k$)；$t_k=Z/\sqrt{V/k}$；$F_{a,b}=\frac{V_a/a}{V_b/b}$；$t_k^2=F_{1,k}$；$t\to N(0,1)$。\\
+\ttl{平方和} $\TSS=\sum(y_i-\bar y)^2=\text{SS}_{reg}+\RSS$(有截距)；$R^2=1-\RSS/\TSS=\mathrm{cor}(y,\hat y)^2$；加变量 $R^2$ 不减(可不变)；
+$R^2_{adj}=1-\frac{\RSS/(n-p)}{\TSS/(n-1)}$(可降)。\\
+\ttl{截距} 所有 $x=0$ 时 $E[Y]$；中心化后截距$=\bar y$；类别变量时为基准组。
+
+\sect{3. 推断：t、F、区间}
+\ttl{Z / t} $Z=\frac{\hat\theta-\theta_0}{\mathrm{SD}}$($\sigma$ 已知)；$t=\frac{\hat\beta_j-\beta_{j0}}{\hat\sigma\sqrt{(X^\top X)^{-1}_{jj}}}\sim t_{n-p}$。\\
+\ttl{线性组合} $l^\top\hat\beta\pm t_{n-p,1-\alpha/2}\,\hat\sigma\sqrt{l^\top(X^\top X)^{-1}l}$；差值 $\beta_1-\beta_2$：$l=(0,1,-1)$，$\Var=v_{11}+v_{22}-2v_{12}$。\\
+\ttl{嵌套 F(额外平方和)} $F=\frac{(\RSS_0-\RSS)/(p-q)}{\RSS/(n-p)}\sim F_{p-q,n-p}$；整体 F：$F=\frac{R^2/(p-1)}{(1-R^2)/(n-p)}$。$H_0$ 下 $F\approx1$。F 大$\ne$效应大(随 $n$ 增)。单个系数 $t^2=F$。\\
+\ttl{各 t 不显著但 F 显著} 共线性(椭圆细长不含原点)。\\
+\ttl{偏 $R^2$} $R^2_{Y\sim X|Z}=\frac{\RSS_Z-\RSS_{X,Z}}{\RSS_Z}=1-\frac{\Var(Y|Z,X)}{\Var(Y|Z)}=\mathrm{cor}(\tilde y,\tilde x)^2=\frac{R^2_{X,Z}-R^2_Z}{1-R^2_Z}=\frac{t^2}{t^2+\mathrm{df}}$。\textit{(2025 官方答案也把 $R^2_{X,Z}-R^2_{Z}$ 算作对)}\\
+\ttl{SS 类型} Type I(顺序)：依赖顺序，各行和$=$SS$_{reg}$，\texttt{anova()} 默认；Type II：控制同级其他主效应；Type III：控制所有其他项，不依赖顺序。平衡设计时相同。都用 F。\\
+\ttl{FWL} $M_1=I-P_1$，$\hat\beta_2=(X_2^\top M_1X_2)^{-1}X_2^\top M_1y$；即 $\tilde y=M_1y$ 对 $\tilde X_2=M_1X_2$ 回归，残差相同。推论：AV 图斜率$=\hat\beta_j$；截距$\Leftrightarrow$中心化；$\Var(\hat\beta_j)=\sigma^2/\|\tilde x_j\|^2$。系数与变量顺序无关。\\
+\ttl{ANOVA/ANCOVA} 单因子：组间 SS$=\RSS_{\text{截距}}-\RSS_{\text{组}}$，组内=RSS，$F=\frac{\text{SSB}/(k-1)}{\text{SSW}/(n-k)}$。ANCOVA=类别+连续；交互项=斜率不同。$k$ 类用 $k-1$ 个哑变量。\\
+\ttl{均值 CI vs PI} $\hat y_0\pm t\,\hat\sigma\sqrt{x_0^\top(X^\top X)^{-1}x_0}$\quad PI：$\hat y_0\pm t\,\hat\sigma\sqrt{1+x_0^\top(X^\top X)^{-1}x_0}$。简单回归 $x_0^\top(X^\top X)^{-1}x_0=\frac1n+\frac{(x_0-\bar x)^2}{S_{xx}}$。PI 的 1 不随 $n$ 消失；PI 依赖正态。\\
+\ttl{同时} Bonferroni：$k$ 个用 $t_{n-p,1-\alpha/(2k)}$；Working–Hotelling 带/Scheffé：乘数 $\sqrt{pF_{p,n-p,1-\alpha}}$。置信椭圆 $(\hat\beta-\beta)^\top X^\top X(\hat\beta-\beta)\le p\hat\sigma^2F_{p,n-p}$。估计相关$\Rightarrow$椭圆倾斜；$x$ 负相关$\Rightarrow\hat\beta$ 正相关。
+
+\sect{4. 假设与诊断}
+\ttl{需要什么} 无偏：均值正确；SE 正确：+同方差+独立；精确 t/F：+正态(大样本可免，PI 除外)。\\
+\ttl{异方差/相关} $\hat\beta$ 仍无偏，SE 错(正相关常低估)。\\
+\ttl{三明治} $\Var(\hat\beta)=(X^\top X)^{-1}X^\top\Sigma X(X^\top X)^{-1}$；EHW：$\Sigma\to\mathrm{diag}(e_i^2)$，即肉$=\sum e_i^2x_ix_i^\top$(HC3 小样本修正)。cluster：肉$=\sum_g X_g^\top e_ge_g^\top X_g$。\\
+\ttl{GLS/WLS} $\hat\beta=(X^\top\Sigma^{-1}X)^{-1}X^\top\Sigma^{-1}y$；白化：$\Sigma=LL^\top$，左乘 $L^{-1}$。WLS $w_i=1/\Var(\epsilon_i)$；均值/比率数据 $w_i\propto n_i$。\\
+\ttl{自相关} 残差 vs 时间(波浪)、$e_i$ vs $e_{i-1}$、ACF(带 $\pm2/\sqrt n$)。$DW=\frac{\sum(e_i-e_{i-1})^2}{\sum e_i^2}\approx2(1-\hat\rho)$；2=无，$<2$ 正相关。补救：GLS/AR(1)、Newey–West。\\
+\ttl{Assumption-lean} 模型错时 $\hat\beta\to\beta^*=\arg\min E(Y-X^\top b)^2$(最佳线性近似)，用三明治 SE / 配对 bootstrap。\\
+\ttl{残差} 标准化 $r_i=\frac{e_i}{\hat\sigma\sqrt{1-h_{ii}}}$；删除(学生化) $t_i=\frac{e_i}{\hat\sigma_{(i)}\sqrt{1-h_{ii}}}\sim t_{n-p-1}$；LOO 残差 $e_i/(1-h_{ii})$。\\
+\ttl{杠杆/影响} 高杠杆 $h_{ii}>2p/n$；Cook $D_i=\frac{\sum_j(\hat y_j-\hat y_{j(i)})^2}{p\hat\sigma^2}=\frac{r_i^2}{p}\frac{h_{ii}}{1-h_{ii}}$；$>4/n$ 留意，$>1$ 强影响。残差大且杠杆大才影响大。\\
+\ttl{AV vs 偏残差图} AV：$\tilde y=e+\hat\beta_j\tilde x_j$ vs $\tilde x_j$(看影响/共线)；偏残差：$e+\hat\beta_jx_j$ vs $x_j$(看非线性)。斜率都 $=\hat\beta_j$。\\
+\ttl{变换} 方差稳定：Poisson$\to\sqrt y$；sd$\propto$均值$\to\log y$；比例$\to\arcsin\sqrt p$。Box–Cox $y^{(\lambda)}=\frac{y^\lambda-1}{\lambda}$($\lambda=0$ 取 log)，最大似然选 $\lambda$；需 $y>0$。\\
+\ttl{共线性} $\mathrm{VIF}_j=\frac{1}{1-R_j^2}$($>5$–10 严重)；条件数 $\kappa=\sqrt{\lambda_{max}/\lambda_{min}}$ of $X^\top X$($>30$)。补救：删/合并变量、PCR、岭。
+
+\sect{5. 稳健回归与 Bootstrap}
+\ttl{分位数回归} 检验损失 $\rho_\tau(u)=u(\tau-I\{u<0\})$；$\tau=0.5$ 即 LAD(绝对损失)=中位数回归=Laplace 误差 MLE。\\
+\ttl{M 估计} $\min\sum\rho(e_i/s)$，$\psi=\rho'$。平方：$\psi(u)=u$(无界)；绝对：$\mathrm{sign}(u)$；Huber：$\rho=\frac{u^2}{2}$($|u|\le c$)，$c|u|-\frac{c^2}{2}$ 否则，$\psi$ 截断在 $\pm c$($c=1.345$)；bisquare：$\psi(u)=u(1-(u/c)^2)^2$($|u|\le c$)，否则 0(再下降，可完全忽略离群)。$\psi$ 有界$\Rightarrow$抗离群(对 $y$ 方向；对高杠杆不一定)。\\
+\ttl{IRLS} 权重 $w_i=\psi(u_i)/u_i$，反复 WLS。尺度 $s=\mathrm{MAD}/0.6745=\mathrm{median}|e_i-\tilde e|/0.6745$。\\
+\ttl{误差$\leftrightarrow$损失} 正态$\leftrightarrow$平方；Laplace$\leftrightarrow$绝对；$t_\nu\leftrightarrow\rho=\frac{\nu+1}{2}\log(1+\frac{u^2}{\nu})$(有界影响)；污染模型 $(1-\varepsilon)N(0,\sigma^2)+\varepsilon\,G$($G$ 方差大)。\\
+\ttl{Bootstrap} 从 $\hat F$ 重抽 $B$ 次，SE$=\mathrm{sd}(\hat\theta^*)$，百分位 CI $[\hat\theta^*_{\alpha/2},\hat\theta^*_{1-\alpha/2}]$。配对(random-$x$)：重抽 $(x_i,y_i)$，容许异方差，观测数据；残差(fixed-$x$)：$y^*=\hat y+e^*$，假设同方差、模型正确，实验设计。失效：极值/最大值、重尾无方差、小样本、相关数据(用 block)、参数在边界。\\
+\ttl{测量误差} $X$ 有误差 $W=X+U$：$\hat\beta\to\beta\frac{\sigma_x^2}{\sigma_x^2+\sigma_u^2}$(衰减向 0，$R^2$ 平均降)；$Y$ 有误差：无偏，只增方差。$W^\top W\approx X^\top X+n\sigma_u^2I$(近似岭)。TLS：最小化到直线的正交距离，解为 $[X\ y]$ 最小奇异值的右奇异向量；两边误差方差相等时适用。
+
+\sect{6. 多重检验}
+\ttl{两类错误} I：$H_0$ 真却拒绝($\alpha$)；II：$H_1$ 真却不拒绝($\beta$)，功效 $1-\beta$。\\
+{\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}l|cc|c@{}}
+ & 不拒绝 & 拒绝 & \\\hline
+$H_0$ 真($m_0$) & $U$ & $V$(假发现) & \\
+$H_0$ 假 & $T$ & $S$ & \\\hline
+ & $m-R$ & $R$ & $m$
+\end{tabular}}\\
+\ttl{FWER} $P(V\ge1)$；独立时 $1-(1-\alpha)^m$。Bonferroni：每个用 $\alpha/m$(任何依赖都成立)。Šidák $1-(1-\alpha)^{1/m}$。LSD：先整体 F 显著再做 t，只在完全零假设下控制 FWER。Scheffé(所有对比)：$\sqrt{(k-1)F_{k-1,n-k}}$。数据窥探(看完再挑)必须用同时方法。\\
+\ttl{FDR} $\mathrm{FDP}=V/\max(R,1)$；$\mathrm{FDR}=E[\mathrm{FDP}]$；FDR$\le$FWER。\\
+\ttl{BH} 排序 $p_{(1)}\le\dots\le p_{(m)}$；找最大 $k$ 使 $p_{(k)}\le\frac{k}{m}\alpha$；拒绝 $p_{(1)},\dots,p_{(k)}$(中间没过线的也拒绝)。独立/正相关下 $\mathrm{FDR}\le\frac{m_0}{m}\alpha=\pi_0\alpha\le\alpha$。\\
+\ttl{两组模型} $H_0$ 下 $p\sim U(0,1)$，$P(p\le t|H_0)=t$；$f(p)=\pi_0\cdot1+(1-\pi_0)f_1(p)$；$\mathrm{Beta}(a,b)$ 均值 $\frac{a}{a+b}$。\\
+\ttl{pFDR} $\mathrm{pFDR}(t)=P(H_0|p\le t)=\frac{\pi_0t}{\pi_0t+(1-\pi_0)F_1(t)}$。Storey：$\hat\pi_0(\lambda)=\frac{\#\{p_i>\lambda\}}{m(1-\lambda)}$(右尾几乎全是零假设；保守)。q 值 $q(p_i)=\min_{t\ge p_i}\mathrm{pFDR}(t)$；拒绝 $q\le\alpha$。\\
+\ttl{可重复性} p-hacking、分岔路径(隐含多重比较)；对策：预注册、样本拆分(一半探索一半检验)、报告所有分析。
+
+\sect{7. 模型比较与交叉验证}
+\ttl{MSE} $E(\hat\theta-\theta)^2=\text{Bias}^2+\Var$；复杂$\uparrow$：偏差$\downarrow$方差$\uparrow$。James–Stein($p\ge3$)：$(1-\frac{p-2}{\|X\|^2})X$ 总 MSE 一致小于 MLE。\\
+\ttl{信息准则} AIC$=-2\log L+2p$，BIC$=-2\log L+p\log n$(高斯：$-2\log L=n\log(\RSS/n)+c$)；$n\ge8$ 时 BIC 罚更重、选更小模型；BIC 一致(找真模型)，AIC 近似最小化 KL/预测误差。不需嵌套；需同一响应、同一数据。$\mathrm{KL}(f,g)=\int f\log\frac fg\ge0$，不对称。\\
+\ttl{vs 检验} $y_i\sim N(\mu,1)$：$\mathrm{AIC}_0=n\bar y^2+ns^2$，$\mathrm{AIC}_1=ns^2+2$；选 $M_1$ 当 $\sqrt n|\bar y|>c$：检验 $1.96$，AIC $\sqrt2$($\alpha\approx0.157$)，BIC $\sqrt{\log n}$($\alpha\to0$)。\\
+\ttl{嵌套 vs 非嵌套} 嵌套(小=大的特例)用 F/LRT；非嵌套用 AIC/BIC/CV。\\
+\ttl{CV} MSE$=\frac1n\sum(y_i-\hat y_i)^2$，RMSE$=\sqrt{\text{MSE}}$。LOO(线性平滑器)：$\frac1n\sum\big(\frac{y_i-\hat y_i}{1-h_{ii}}\big)^2$，只拟合一次；$k$ 折：拟合 $k$ 次，有随机性，偏差略大、方差略小。GCV：$\frac1n\sum\big(\frac{y_i-\hat y_i}{1-\tr(S)/n}\big)^2$。1se 规则：最小 CV 加 1 SE 内选最简单。\\
+\ttl{子集选择} 最优子集 $2^{p-1}$ 个模型(硬阈值，$q=0$)；前向/后向逐步：贪心，$O(p^2)$ 个模型，不保证最优。
+
+\sect{8. 正则化}
+\ttl{岭} $\min\|y-X\beta\|^2+\lambda\|\beta\|_2^2$(不罚截距，先标准化 $X$、中心化 $y$)。$-2X^\top(y-X\beta)+2\lambda\beta=0\Rightarrow\hat\beta_R=(X^\top X+\lambda I)^{-1}X^\top y$；$\lambda>0$ 恒可逆(即使 $p>n$)；$\lambda=0$ OLS，$\lambda\to\infty$ 趋 0；无稀疏。\\
+\ttl{正交 $X^\top X=I$} $\hat\beta_R=\frac{\hat\beta_{OLS}}{1+\lambda}$；Bias$=-\frac{\lambda}{1+\lambda}\beta$；$\Var=\frac{v}{(1+\lambda)^2}$($v=\sigma^2$)；MSE$=\frac{\lambda^2\beta^2+v}{(1+\lambda)^2}$；优于 OLS $\iff\beta^2<v\frac{2+\lambda}{\lambda}$；$\lambda=1$：$|\beta|<\sigma\sqrt3$；最优 $\lambda^*=v/\beta^2$。\\
+\ttl{SVD} $X=UDV^\top$：$\hat y_{OLS}=\sum u_ju_j^\top y$；岭 $\sum u_j\frac{d_j^2}{d_j^2+\lambda}u_j^\top y$；PCR 只取前 $k$ 个(因子 1/0)。$\mathrm{df}(\lambda)=\tr(H_\lambda)=\sum\frac{d_j^2}{d_j^2+\lambda}$。PCR 风险：小方差的 PC 可能最能预测 $y$。\\
+\ttl{Lasso} $\min\RSS+\lambda\|\beta\|_1$，无闭式(坐标下降)，稀疏。正交：软阈值 $\mathrm{sign}(\hat\beta)(|\hat\beta|-\lambda)_+$(目标为 $\frac12\RSS$；若 RSS 则 $\lambda/2$)。硬阈值(子集)：$\hat\beta\,I(|\hat\beta|\ge c)$；岭：等比例收缩。几何：菱形尖角在轴上$\Rightarrow$0。$L_q$：$q<1$ 非凸，$q=1$ 最小的凸。\\
+\ttl{弹性网} $\RSS+\lambda[\alpha\|\beta\|_1+(1-\alpha)\|\beta\|_2^2]$，$\alpha=1$ lasso，$0$ 岭；相关变量成组保留。所有收缩估计有偏，$\lambda,\alpha$ 都要 CV。\\
+\ttl{最小范数} $p>n$(欠定)：$\hat\beta_{mn}=\arg\min\|\beta\|_2$ s.t. $X\beta=y$，$=X^\top(XX^\top)^{-1}y=\lim_{\lambda\to0^+}\hat\beta_R$；double descent。
+
+\sect{9. 非线性：基展开、样条、核}
+\ttl{基展开} $Y=\sum_m\beta_mh_m(X)+\epsilon$ 仍是线性模型。多项式全局，两端甩；高次方差大、低次偏差大。交互：加主效应(层级原则)，多交互配正则化。\\
+\ttl{截断幂基} $M$ 阶($M=4$ 三次)、$K$ 结点：$1,x,\dots,x^{M-1}$，$(x-\xi_\ell)_+^{M-1}$，共 $M+K$ 个；三次样条 $K+4$ 个，二阶导连续。$(x-\xi)_+^3$ 在 $\xi$ 处 0/1/2 阶导都为 0。\\
+\ttl{自然样条} 边界外线性；$K$ 个结点(含边界)$K$ 个基：$N_1=1,N_2=x,N_{k+2}=d_k-d_{K-1}$，$d_k=\frac{(x-\xi_k)^3_+-(x-\xi_K)^3_+}{\xi_K-\xi_k}$。\texttt{ns(df=4)}$=4$ 列(3 内结点)。\\
+\ttl{平滑样条} $\sum(y_i-f(x_i))^2+\lambda\int f''(t)^2dt$；解=以不重复 $x$ 为结点的自然三次样条；$\lambda=0$ 插值，$\lambda=\infty$ 直线。$\hat\beta=(N^\top N+\lambda\Omega)^{-1}N^\top y$，$\Omega_{jk}=\int N_j''N_k''$(广义岭)。$\hat y=S_\lambda y$，$S_\lambda=N(N^\top N+\lambda\Omega)^{-1}N^\top$：对称、特征值 $\in(0,1]$(两个=1：常数、线性)、$S^2\preceq S$ 非幂等；有效 df$=\tr(S_\lambda)\in[2,n]$。\textit{(2025 官方：不选「一定满秩」)}\\
+\ttl{核岭} $\Phi:\R^p\to\R^M$(可 $\infty$)；$\hat\beta=(\Phi^\top\Phi+\lambda I)^{-1}\Phi^\top y=\Phi^\top(\Phi\Phi^\top+\lambda I)^{-1}y$(push-through)；$\hat y(x^*)=K(x^*,x)(K+\lambda I)^{-1}y$，只逆 $n\times n$。核技巧：只需内积 $K(x,x')=\Phi(x)^\top\Phi(x')$，不显式算 $\Phi$。高斯核 $e^{-|x-x'|^2/\ell}$($\ell$ 小$\Rightarrow$扭)。Woodbury：$(I+UV)^{-1}=I-U(I+VU)^{-1}V$。
+
+\sect{10. 因果推断}
+\ttl{看 vs 做} $E[Y|Z=z]$(关联) vs $E[Y|do(Z=z)]$(干预)；有共同原因时不同。\\
+\ttl{潜在结果} $\tau_i=Y_i(1)-Y_i(0)$；ATE$=E[Y(1)-Y(0)]$；ATT$=E[\cdot|Z=1]$。根本问题：每人只观测一个，$Y_i=Z_iY_i(1)+(1-Z_i)Y_i(0)$。SUTVA：无干扰+一致性(一个处理版本)。\\
+\ttl{朴素差分解} $E[Y|Z{=}1]-E[Y|Z{=}0]$\\ $=\underbrace{E[Y(1)-Y(0)|Z{=}1]}_{\text{ATT}}$\\ $\phantom{=}+\underbrace{E[Y(0)|Z{=}1]-E[Y(0)|Z{=}0]}_{\text{选择偏差}}$。例 $1.67=-0.33+2$。\\
+\ttl{随机化} $(Y(0),Y(1))\indep Z\Rightarrow$偏差 0，均值差无偏估 ATE(=ATT)；$Z$ 与观测 $Y$ 不独立。\\
+\ttl{观测研究} 无混杂 $(Y(0),Y(1))\indep Z|X$(不可检验)；重叠 $0<e(x)<1$，$e(x)=P(Z{=}1|X{=}x)$ 倾向分。\\
+\ttl{g 公式} $E[Y(z)]=E\{E[Y|Z{=}z,X]\}=\int\mu(z,x)f(x)dx$(迭代期望$\to$无混杂$\to$一致性)；$\mu=\tau z+x^\top\beta\Rightarrow$ATE$=\tau$=\texttt{lm(y\textasciitilde z+x)} 的 $z$ 系数。\\
+\ttl{IPW} $\hat\tau=\frac1n\sum\big[\frac{Z_iY_i}{\hat e(X_i)}-\frac{(1-Z_i)Y_i}{1-\hat e(X_i)}\big]$；$E[\frac{ZY}{e(X)}]=E[Y(1)]$(用 $E[Z|X]=e$)；伪总体 $Z\indep X$；$e$ 近 0/1 权重爆炸。回归需 $\mu$ 对，IPW 需 $e$ 对(AIPW 双重稳健)。\\
+\ttl{DAG/SCM} $A\to B$：$A$ 可直接影响 $B$；$V=f_V(\mathrm{pa}(V),\epsilon_V)$。$do(Z{=}z)$：删除指向 $Z$ 的所有箭头。缺失的箭头才是强假设；箭头来自领域知识/时间顺序/实验。\\
+{\small\setlength{\tabcolsep}{2.5pt}\begin{tabular}{@{}lccc@{}}
+ & 叉 $Z{\leftarrow}X{\to}Y$ & 链 $Z{\to}M{\to}Y$ & 对撞 $Z{\to}C{\leftarrow}Y$\\\hline
+不控制 & 通 & 通 & 堵\\
+控制中间点 & 堵 & 堵 & 通(含其后代)
+\end{tabular}}\\
+\ttl{d-分离} 所有路径都被 $S$ 堵$\Rightarrow Z\indep Y|S$。关联走所有通路；因果只走 $Z$ 出发的有向路。\\
+\ttl{后门准则} $S$ 有效：(i) 不含 $Z$ 的后代；(ii) 堵住所有指向 $Z$ 的后门路径。则 $E[Y|do(z)]=\sum_sE[Y|z,s]P(s)$。步骤：列所有路径$\to$标后门$\to$选非对撞节点堵$\to$检查没控制中介/对撞/后代。\\
+\ttl{控制变量} 好：混杂；部分：混杂的代理；中性+精度$\uparrow$：只影响 $Y$；中性+精度$\downarrow$：只影响 $Z$(工具型)；坏：中介(要总效应)、对撞、$Y$ 的后代、M-bias($Z{\leftarrow}U_1{\to}X{\leftarrow}U_2{\to}Y$，处理前也不能控制 $X$)。\\
+\ttl{选择偏差} 只看入选样本=以对撞点为条件(Berkson：住院病人两病负相关)。\ttl{Simpson} 整体与分组方向相反(Berkeley)；是否分层由因果图决定。\\
+\ttl{中介} 线性 $M=aZ$，$Y=cZ+bM$：总效应 $c+ab$(\texttt{y\textasciitilde z})，直接 $c$(\texttt{y\textasciitilde z+m})，间接 $ab$。NDE$=E[Y(1,M(0))-Y(0,M(0))]$，NIE$=E[Y(1,M(1))-Y(1,M(0))]$，总=NDE+NIE；CDE$=E[Y(1,m)-Y(0,m)]$。\\
+\ttl{OVB} 真 $Y=\beta_1Z+\beta_2X$，漏 $X$：$E\hat\beta_1^{short}=\beta_1+\beta_2\delta$，$\delta=\frac{\Cov(Z,X)}{\Var(Z)}$。例 $1+3\cdot\frac25=2.2$。$n\to\infty$ 收敛到错值：更多数据不消除混杂。对撞例 $Y\indep Z$、$C=Z+Y+\epsilon$：\texttt{y\textasciitilde z+c} 中 $z$ 系数 $-0.5$。\\
+\ttl{Markov 等价} $X{\to}Y{\to}Z$、$X{\leftarrow}Y{\leftarrow}Z$、$X{\leftarrow}Y{\to}Z$ 同为 $X\indep Z|Y$，数据分不开；对撞 $X{\to}Y{\leftarrow}Z$($X\indep Z$，$X\nindep Z|Y$)可区分。
+
+\sect{11. 2025 官方答案易错点}
+R$^2$ always increases$\times$；$p<n$ 时 OLS 无偏$\checkmark$；$Y=\epsilon\beta_1X^{\beta_1}$ 可线性化$\times$；平滑矩阵一定满秩$\times$；加噪声后 $R^2$ 一定变小$\times$、等价岭$\times$、偏向 0$\checkmark$；fixed-$x$ 用残差 bootstrap；比率数据用 WLS；DAG 题最小集：只控制混杂。
+
+\sect{12. 基础工具}
+\ttl{期望/方差} $E[AY+b]=AE[Y]+b$；$\Var(AY)=A\Var(Y)A^\top$；$\Var(aX+bY)=a^2\Var X+b^2\Var Y+2ab\Cov(X,Y)$；$\Cov(X,Y)=E[XY]-EXEY$；$\mathrm{cor}=\Cov/(\sigma_X\sigma_Y)$。\\
+\ttl{迭代期望} $E[Y]=E[E[Y|X]]$；$\Var(Y)=E[\Var(Y|X)]+\Var(E[Y|X])$。\\
+\ttl{Bayes} $P(A|B)=\frac{P(B|A)P(A)}{P(B|A)P(A)+P(B|A^c)P(A^c)}$。\\
+\ttl{正态似然} $\ell(\mu)=-\frac{1}{2\sigma^2}\sum(y_i-\mu)^2+c$；$\sum(y_i-\mu)^2=\sum(y_i-\bar y)^2+n(\bar y-\mu)^2$；$\Var(\bar y)=\sigma^2/n$。\\
+\ttl{投影} 对称+幂等；$P$ 与 $I-P$ 正交；特征值 0/1；$\tr(P)=\mathrm{rank}(P)$。\\
+\ttl{迹} $\tr(AB)=\tr(BA)$；$\tr(A)=\sum\lambda_i$；$\tr(A+B)=\tr A+\tr B$。\\
+\ttl{逆} $(AB)^{-1}=B^{-1}A^{-1}$；$\begin{pmatrix}a&b\\c&d\end{pmatrix}^{-1}=\frac{1}{ad-bc}\begin{pmatrix}d&-b\\-c&a\end{pmatrix}$；$(cI)^{-1}=\frac1cI$。\\
+\ttl{SVD/特征分解} $X=UDV^\top$，$X^\top X=VD^2V^\top$；$X^\top X+\lambda I$ 特征值 $d_j^2+\lambda>0$。\\
+\ttl{矩阵求导} $\frac{\partial}{\partial\beta}\|y-X\beta\|^2=-2X^\top(y-X\beta)$；$\frac{\partial}{\partial\beta}\beta^\top A\beta=2A\beta$($A$ 对称)。
+
+\sect{13. 常用数值}
+$z_{0.95}=1.645$，$z_{0.975}=1.96$，$z_{0.995}=2.576$；$P(|Z|>\sqrt2)\approx0.157$；$t_{100,0.975}\approx1.98$。\\
+$\log 8\approx2.08$，$\log10\approx2.30$，$\log 50\approx3.91$，$\log100\approx4.61$(BIC 每参数罚 $\log n$)。\\
+$\sqrt2\approx1.414$，$\sqrt3\approx1.732$；$e^{2.2}\approx9$。
+
+\sect{14. 做题检查清单}
+\begin{itemize}
+\item select-all：每个选项单独判真假；绝对词找反例；题目设定(模型正确)默认成立。
+\item 公式选项：查维数能否相乘；代极端值($\lambda=0$ 回 OLS、$\pi_0=1$ 比例为 1、$p=1$、$X^\top X=I$)。
+\item 区分：系数 CI / 均值 CI / PI；逐点 / 同时；偏 $R^2$ / $R^2$ 增量；Type I / III。
+\item DAG：列出全部路径；总效应不控制中介；永不控制对撞点及后代。
+\item 无偏只要均值对；异方差、相关、非正态只坏 SE/检验。
+\item 显著$\ne$重要；F、t 随 $n$ 增大；关联$\ne$因果。
+\end{itemize}
+\end{multicols*}
+\end{document}

@@ -1,0 +1,465 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>期末模拟题 · PSTAT 220A</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false,macros:{'\\indep':'\\perp\\!\\!\\!\\perp','\\Var':'\\mathrm{Var}'}});"></script>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .katex-display { overflow-x: auto; overflow-y: hidden; }
+  details.ans { border: 1px solid var(--border); border-radius: 8px; padding: 0.4em 0.9em; margin: 0.6em 0 1.4em; background: var(--surface); }
+  details.ans > summary { cursor: pointer; font-weight: 600; color: var(--vec-y); }
+  details.ans[open] > summary { margin-bottom: 0.5em; }
+  ol.opts { list-style: upper-alpha; margin: 0.3em 0 0.3em 1.2em; }
+  .q { font-weight: 600; margin-top: 1.6em; }
+  .tag { display: inline-block; font-size: 0.75em; padding: 0 0.45em; border-radius: 4px; border: 1px solid var(--border); color: var(--muted); font-weight: 600; vertical-align: 1px; }
+  .kind-多选 { color: var(--why-bd); border-color: var(--why-bd); }
+  .kind-计算 { color: var(--ex-bd); border-color: var(--ex-bd); }
+  .key { display: inline-block; font-weight: 700; color: var(--vec-hat); border: 1.5px solid var(--vec-hat); border-radius: 6px; padding: 0 0.5em; margin-right: 0.4em; }
+  .ref { font-size: 0.9em; color: var(--muted); }
+  #toggle { font: inherit; padding: 0.3em 0.8em; border-radius: 6px; border: 1px solid var(--border); background: var(--surface); color: var(--text); cursor: pointer; }
+</style>
+</head>
+<body>
+<div class="layout">
+
+<nav class="toc">
+  <a class="home" href="../index.html">← PSTAT 220A 主页</a>
+  <ol start="0">
+    <li><a href="#p0">说明</a></li>
+    <li><a href="#p1">EDA 与可视化</a></li>
+    <li><a href="#p2">线性模型</a></li>
+    <li><a href="#p3">假设与诊断</a></li>
+    <li><a href="#p4">稳健回归与 bootstrap</a></li>
+    <li><a href="#p5">多重检验</a></li>
+    <li><a href="#p6">变量选择、正则化、非线性</a></li>
+    <li><a href="#p7">因果与混杂</a></li>
+  </ol>
+</nav>
+
+<main>
+<header class="page">
+  <h1>期末模拟题（60 题）</h1>
+  <p class="sub">按 2026 study guide 的七个部分出题，题型模仿 2025 期末和 study guide 的描述：单选、多选（select all that apply）、需要短计算的选择题</p>
+</header>
+
+<section id="p0">
+  <h2><span class="num">0</span>说明</h2>
+  <ul>
+    <li>共 60 题：单选 17 道、多选 16 道、计算 27 道。题号前的标签标明题型；多选题可能全部选项都对，也可能只有一个对。</li>
+    <li>每题的答案和解析折叠在下面，做完再点开。解析末尾链接到 <a href="study-guide.html">考试范围详解</a> 的对应小节。</li>
+    <li>这些题是我按考试范围和老师的出题风格编的，不是老师给的题；计算题的数字都验算过。2025 真题解析见 <a href="final-review.html">期末复习</a>。</li>
+    <li>出题风格提醒（来自 2025 官方答案）：选项里有 always、一定、will be、等价 等绝对词时，有一个反例就不选；题目本身的设定默认成立。</li>
+  </ul>
+  <p><button id="toggle" type="button">展开全部答案</button></p>
+</section>
+
+<section id="p1">
+  <h2><span class="num">1</span>EDA 与可视化</h2>
+  <p class="page-ref">对应 <a href="study-guide.html#g1">考试范围详解 §1</a></p>
+  <p class="q" id="q1">1. <span class="tag kind-单选">单选</span> 调查里记录了每位受访者的<b>出生年份</b>。它属于哪种测量尺度？</p>
+  <ol class="opts"><li>Nominal</li><li>Ordinal</li><li>Interval</li><li>Ratio</li></ol>
+  <details class="ans"><summary>看答案与解析</summary>
+    <p><span class="key">答案：C</span>年份之间的差有意义（1990 和 2000 差 10 年），但「0 年」不是真正的零点，「2000 年是 1000 年的两倍」没有意义，所以是区间尺度。年龄（从出生算起）才是比率尺度。</p>
+    <p class="ref">复习：<a href="study-guide.html#g1-1">考试范围详解 1.1</a></p>
+  </details>
+  <p class="q" id="q2">2. <span class="tag kind-多选">多选</span> 关于核密度估计的带宽 $h$，哪些说法正确？</p>
+  <ol class="opts"><li>$h$ 越大，估计曲线越平滑</li><li>$h$ 太大可能把双峰分布显示成单峰</li><li>$h$ 越小，估计的偏差越大</li><li>带宽对结果影响很小，核函数的形状才是关键</li></ol>
+  <details class="ans"><summary>看答案与解析</summary>
+    <p><span class="key">答案：A、B</span>$h$ 大 → 平均的范围宽 → 平滑、偏差大（可能抹掉峰）；$h$ 小 → 锯齿、方差大、偏差小，所以 C 说反了。实践中核函数形状的影响远小于带宽，D 错。</p>
+    <p class="ref">复习：<a href="study-guide.html#g1-5">考试范围详解 1.5</a></p>
+  </details>
+  <p class="q" id="q3">3. <span class="tag kind-单选">单选</span> 要画美国各州失业率<b>相对全国平均水平</b>的高低（单位：百分点，有正有负），最合适的配色？</p>
+  <ol class="opts"><li>Sequential</li><li>Diverging，中点取 0</li><li>Qualitative</li><li>Diverging，中点取最小值</li></ol>
+  <details class="ans"><summary>看答案与解析</summary>
+    <p><span class="key">答案：B</span>数据有一个有意义的中点（0 = 和全国一样），高于、低于平均的两端都要突出，用发散色板，中点放在 0。中点取最小值等于退化成顺序色板。</p>
+    <p class="ref">复习：<a href="study-guide.html#g1-3">考试范围详解 1.3</a></p>
+  </details>
+  <p class="q" id="q4">4. <span class="tag kind-计算">计算</span> 地区 A 的年龄别死亡率：青年 1‰，老年 10‰。标准人口中青年占 70%、老年占 30%。A 的年龄标准化死亡率是多少？</p>
+  <ol class="opts"><li>5.5‰</li><li>3.7‰</li><li>7.3‰</li><li>11‰</li></ol>
+  <details class="ans"><summary>看答案与解析</summary>
+    <p><span class="key">答案：B</span>$\text{rate}_{\text{std}}=\sum_aw_ar_a=0.7\times1+0.3\times10=3.7$‰。5.5‰ 是两个率的简单平均，没有用标准人口加权。</p>
+    <p class="ref">复习：<a href="study-guide.html#g1-7">考试范围详解 1.7</a></p>
+  </details>
+  <p class="q" id="q5">5. <span class="tag kind-单选">单选</span> 一张 Q-Q 图（样本 vs 正态）：中间贴着直线，左端的点在参考线<b>上方</b>，右端的点明显翘到参考线<b>上方</b>，整体呈向下凸的曲线。数据相对正态：</p>
+  <ol class="opts"><li>重尾</li><li>右偏</li><li>左偏</li><li>轻尾</li></ol>
+  <details class="ans"><summary>看答案与解析</summary>
+    <p><span class="key">答案：B</span>左端在线上方：最小值没有正态那么小（左尾短）；右端翘起：最大值比正态大（右尾长）。一端短、一端长就是偏态，长尾在右边，右偏。重尾是左端在线下方、右端在线上方。</p>
+    <p class="ref">复习：<a href="study-guide.html#g1-5">考试范围详解 1.5</a></p>
+  </details>
+  <p class="q" id="q6">6. <span class="tag kind-单选">单选</span> 一张表的列是 <code>country, 1999, 2000, 2001</code>，格子里是人口数。要把它整理成 tidy 格式，应该用：</p>
+  <ol class="opts"><li><code>pivot_wider()</code></li><li><code>pivot_longer()</code></li><li><code>group_by()</code></li><li>不用整理，它已经是 tidy 的</li></ol>
+  <details class="ans"><summary>看答案与解析</summary>
+    <p><span class="key">答案：B</span>1999、2000、2001 是「年份」这个变量的取值，被摊成了列名，违反「每个变量一列」。用 <code>pivot_longer()</code> 收成 <code>country, year, population</code> 三列。</p>
+    <p class="ref">复习：<a href="study-guide.html#g1-2">考试范围详解 1.2</a></p>
+  </details>
+</section>
+<section id="p2">
+  <h2><span class="num">2</span>线性模型</h2>
+  <p class="page-ref">对应 <a href="study-guide.html#g2">考试范围详解 §2</a></p>
+  <p class="q" id="q7">7. <span class="tag kind-多选">多选</span> 设 $M=I-H$，$H$ 是 OLS 帽子矩阵（$X$ 为 $n\times p$ 满秩，$p\lt n$）。哪些<b>一定</b>成立？</p>
+  <ol class="opts"><li>$M$ 对称</li><li>$M$ 幂等</li><li>$\mathrm{rank}(M)=n-p$</li><li>$MX=0$</li></ol>
+  <details class="ans"><summary>看答案与解析</summary>
+    <p><span class="key">答案：A、B、C、D</span>$M$ 是投影到 $X$ 列空间正交补的投影矩阵：对称、幂等，秩 $=\mathrm{tr}(M)=n-\mathrm{tr}(H)=n-p$；$MX=X-X(X^\top X)^{-1}X^\top X=0$（这也是 FWL 证明里用的）。</p>
+    <p class="ref">复习：<a href="study-guide.html#g2-3">考试范围详解 2.3</a></p>
+  </details>
+  <p class="q" id="q8">8. <span class="tag kind-计算">计算</span> 一个回归 $n=50$、$p=5$（含截距），$\mathrm{RSS}=180$。$\sigma^2$ 的无偏估计和 MLE 分别是：</p>
+  <ol class="opts"><li>3.6 和 4</li><li>4 和 3.6</li><li>4 和 4</li><li>3.6 和 3.6</li></ol>
+  <details class="ans"><summary>看答案与解析</summary>
+    <p><span class="key">答案：B</span>无偏估计 $\mathrm{RSS}/(n-p)=180/45=4$；MLE $\mathrm{RSS}/n=180/50=3.6$，偏小。</p>
+    <p class="ref">复习：<a href="study-guide.html#g2-2">考试范围详解 2.2</a></p>
+  </details>
+  <p class="q" id="q9">9. <span class="tag kind-多选">多选</span> Gauss–Markov 定理（OLS 是 BLUE）需要哪些假设？</p>
+  <ol class="opts"><li>误差服从正态分布</li><li>$E[\epsilon\mid X]=0$</li><li>误差同方差</li><li>误差之间不相关</li></ol>
+  <details class="ans"><summary>看答案与解析</summary>
+    <p><span class="key">答案：B、C、D</span>Gauss–Markov 不需要正态。正态只在需要精确的 t、F 分布（以及 OLS = MLE）时才用到。</p>
+    <p class="ref">复习：<a href="study-guide.html#g2-4">考试范围详解 2.4</a></p>
+  </details>
+  <p class="q" id="q10">10. <span class="tag kind-计算">计算</span> $n=50$，3 个预测变量加截距（$p=4$），$R^2=0.4$。整体 F 统计量约为：</p>
+  <ol class="opts"><li>2.2</li><li>6.7</li><li>10.2</li><li>30.7</li></ol>
+  <details class="ans"><summary>看答案与解析</summary>
+    <p><span class="key">答案：C</span>$F=\frac{R^2/(p-1)}{(1-R^2)/(n-p)}=\frac{0.4/3}{0.6/46}=\frac{0.1333}{0.01304}\approx10.2$，自由度 $(3,46)$。</p>
+    <p class="ref">复习：<a href="study-guide.html#g2-7">考试范围详解 2.7</a></p>
+  </details>
+  <p class="q" id="q11">11. <span class="tag kind-计算">计算</span> 完整模型中某变量的 $t=3$，残差自由度 30。它的偏 $R^2$ 约为：</p>
+  <ol class="opts"><li>0.10</li><li>0.23</li><li>0.30</li><li>0.90</li></ol>
+  <details class="ans"><summary>看答案与解析</summary>
+    <p><span class="key">答案：B</span>$R^2_{\text{partial}}=\frac{t^2}{t^2+\mathrm{df}}=\frac{9}{9+30}=0.231$。</p>
+    <p class="ref">复习：<a href="study-guide.html#g2-9">考试范围详解 2.9</a></p>
+  </details>
+  <p class="q" id="q12">12. <span class="tag kind-单选">单选</span> 把 <code>lm(Ozone ~ Temp + Wind)</code> 改成 <code>lm(Ozone ~ Wind + Temp)</code>，下列哪一个会改变？</p>
+  <ol class="opts"><li><code>summary()</code> 里 Temp 的系数</li><li>Temp 的 t 值</li><li><code>anova()</code> 表中 Temp 那一行的平方和</li><li>模型的 $R^2$</li></ol>
+  <details class="ans"><summary>看答案与解析</summary>
+    <p><span class="key">答案：C</span>系数、t 值、$R^2$ 都和变量顺序无关（每个系数都是「控制其他所有变量」）。<code>anova()</code> 默认是 Type I（顺序）平方和，Temp 排第一时不控制 Wind，排第二时控制 Wind，两种情况下 Temp 那一行的平方和不同（Wind、Temp 相关时）。</p>
+    <p class="ref">复习：<a href="study-guide.html#g2-9">考试范围详解 2.9</a></p>
+  </details>
+  <p class="q" id="q13">13. <span class="tag kind-多选">多选</span> $y=X_1\beta_1+X_2\beta_2+\epsilon$，$M_1=I-P_1$，记 $\tilde X_2=M_1X_2$。下列哪些等于 OLS 的 $\hat\beta_2$？</p>
+  <ol class="opts"><li>$(X_2^\top X_2)^{-1}X_2^\top y$</li><li>$(X_2^\top M_1X_2)^{-1}X_2^\top M_1y$</li><li>$(\tilde X_2^\top\tilde X_2)^{-1}\tilde X_2^\top y$（$y$ 没有先残差化）</li><li>$(X_2^\top M_1X_2)^{-1}X_2^\top y$</li></ol>
+  <details class="ans"><summary>看答案与解析</summary>
+    <p><span class="key">答案：B、C</span>B 是 FWL 的标准形式。C 也对：$\tilde X_2^\top\tilde X_2=X_2^\top M_1X_2$，$\tilde X_2^\top y=X_2^\top M_1y$，和 B 完全相同——只把 $X_2$ 残差化就够了，$y$ 残不残差化系数都一样（残差会不同）。A 忽略了 $X_1$；D 分子缺 $M_1$。</p>
+    <p class="ref">复习：<a href="study-guide.html#g2-10">考试范围详解 2.10</a></p>
+  </details>
+  <p class="q" id="q14">14. <span class="tag kind-计算">计算</span> 某点 $x_0$ 处 $\hat\sigma=2$，$x_0^\top(X^\top X)^{-1}x_0=0.04$，取 $t$ 分位数 $\approx2$。均值 95% CI 和 95% 预测区间的<b>半宽</b>约为：</p>
+  <ol class="opts"><li>0.8 和 0.8</li><li>0.8 和 4.08</li><li>0.16 和 4.0</li><li>4.08 和 0.8</li></ol>
+  <details class="ans"><summary>看答案与解析</summary>
+    <p><span class="key">答案：B</span>CI：$2\times2\times\sqrt{0.04}=0.8$；PI：$2\times2\times\sqrt{1+0.04}=4.08$。PI 多了根号里的 1（新观测自己的噪声），所以宽得多。</p>
+    <p class="ref">复习：<a href="study-guide.html#g2-11">考试范围详解 2.11</a></p>
+  </details>
+  <p class="q" id="q15">15. <span class="tag kind-多选">多选</span> 在模型里加入一个和 $y$ <b>完全无关</b>的随机变量，下列哪些正确？</p>
+  <ol class="opts"><li>$R^2$ 不会下降</li><li>$R^2$ 一定上升</li><li>调整 $R^2$ 可能下降</li><li>残差自由度减少 1</li></ol>
+  <details class="ans"><summary>看答案与解析</summary>
+    <p><span class="key">答案：A、C、D</span>大模型的 RSS 不会比嵌套的小模型大，所以 $R^2$ 不减；但可能恰好不变（新变量系数为 0 或和已有列共线），「一定上升」不成立（2025 第 10 题官方答案的同一个点）。调整 $R^2$ 惩罚参数个数，可能下降。</p>
+    <p class="ref">复习：<a href="study-guide.html#g2-6">考试范围详解 2.6</a></p>
+  </details>
+  <p class="q" id="q16">16. <span class="tag kind-计算">计算</span> 拟合 <code>lm(y ~ x * group)</code>，group 有 A（基准）和 B。系数：截距 2、x 0.5、groupB 1、x:groupB −0.3。B 组的截距和斜率是：</p>
+  <ol class="opts"><li>2 和 0.5</li><li>3 和 0.5</li><li>3 和 0.2</li><li>1 和 −0.3</li></ol>
+  <details class="ans"><summary>看答案与解析</summary>
+    <p><span class="key">答案：C</span>B 组截距 $=2+1=3$，斜率 $=0.5+(-0.3)=0.2$。哑变量系数是「截距之差」，交互项系数是「斜率之差」。</p>
+    <p class="ref">复习：<a href="study-guide.html#g2-8">考试范围详解 2.8</a></p>
+  </details>
+  <p class="q" id="q17">17. <span class="tag kind-计算">计算</span> $p=3$ 个参数、$n-p=60$，$F_{3,60,0.95}\approx2.76$，$t_{60,0.975}\approx2.00$。要让整条回归曲面上所有点的均值区间<b>同时</b>覆盖概率为 95%，乘数应取：</p>
+  <ol class="opts"><li>2.00</li><li>2.76</li><li>2.88</li><li>8.28</li></ol>
+  <details class="ans"><summary>看答案与解析</summary>
+    <p><span class="key">答案：C</span>Working–Hotelling/Scheffé 乘数 $\sqrt{pF_{p,n-p,0.95}}=\sqrt{3\times2.76}=\sqrt{8.28}\approx2.88$，比逐点的 2.00 大。</p>
+    <p class="ref">复习：<a href="study-guide.html#g2-11">考试范围详解 2.11</a></p>
+  </details>
+</section>
+<section id="p3">
+  <h2><span class="num">3</span>假设与诊断</h2>
+  <p class="page-ref">对应 <a href="study-guide.html#g3">考试范围详解 §3</a></p>
+  <p class="q" id="q18">18. <span class="tag kind-多选">多选</span> 误差存在异方差时，下列哪些正确？</p>
+  <ol class="opts"><li>OLS 的 $\hat\beta$ 有偏</li><li>普通标准误 $\hat\sigma\sqrt{(X^\top X)^{-1}_{jj}}$ 可能是错的</li><li>可以用三明治（EHW）标准误</li><li>如果权重设对了，WLS 比 OLS 更有效</li></ol>
+  <details class="ans"><summary>看答案与解析</summary>
+    <p><span class="key">答案：B、C、D</span>无偏只需要均值设定正确，异方差不会让系数有偏，只会让普通 SE 失效、OLS 不再最有效。</p>
+    <p class="ref">复习：<a href="study-guide.html#g3-1">考试范围详解 3.1</a></p>
+  </details>
+  <p class="q" id="q19">19. <span class="tag kind-计算">计算</span> 某点的标准化残差 $r_i=2$，杠杆 $h_{ii}=0.5$，模型 $p=2$。Cook 距离是：</p>
+  <ol class="opts"><li>0.5</li><li>1</li><li>2</li><li>4</li></ol>
+  <details class="ans"><summary>看答案与解析</summary>
+    <p><span class="key">答案：C</span>$D_i=\frac{r_i^2}{p}\cdot\frac{h_{ii}}{1-h_{ii}}=\frac{4}{2}\cdot\frac{0.5}{0.5}=2$，大于 1，属于强影响点。</p>
+    <p class="ref">复习：<a href="study-guide.html#g3-7">考试范围详解 3.7</a></p>
+  </details>
+  <p class="q" id="q20">20. <span class="tag kind-计算">计算</span> $x_j$ 对其他预测变量回归的 $R_j^2=0.9$。$x_j$ 的 VIF 和标准误被放大的倍数分别是：</p>
+  <ol class="opts"><li>10 和 10</li><li>10 和 3.16</li><li>0.1 和 0.32</li><li>9 和 3</li></ol>
+  <details class="ans"><summary>看答案与解析</summary>
+    <p><span class="key">答案：B</span>$\mathrm{VIF}=1/(1-0.9)=10$；方差放大 10 倍，标准误放大 $\sqrt{10}\approx3.16$ 倍。</p>
+    <p class="ref">复习：<a href="study-guide.html#g3-8">考试范围详解 3.8</a></p>
+  </details>
+  <p class="q" id="q21">21. <span class="tag kind-计算">计算</span> 一个时间序列回归的 Durbin–Watson 统计量为 0.6。一阶自相关系数约为多少，说明什么？</p>
+  <ol class="opts"><li>−0.7，负自相关</li><li>0.3，弱正自相关</li><li>0.7，强正自相关</li><li>0.6，无法判断</li></ol>
+  <details class="ans"><summary>看答案与解析</summary>
+    <p><span class="key">答案：C</span>$DW\approx2(1-\hat\rho)\Rightarrow\hat\rho\approx1-0.6/2=0.7$。DW 远小于 2，强正自相关，普通标准误很可能被低估。</p>
+    <p class="ref">复习：<a href="study-guide.html#g3-3">考试范围详解 3.3</a></p>
+  </details>
+  <p class="q" id="q22">22. <span class="tag kind-多选">多选</span> $n=50$，$p=5$（含截距）。关于杠杆值，哪些正确？</p>
+  <ol class="opts"><li>$\sum_ih_{ii}=5$</li><li>平均杠杆是 0.1</li><li>每个 $h_{ii}\ge0.02$</li><li>$h_{ii}=0.15$ 的点一定是强影响点</li></ol>
+  <details class="ans"><summary>看答案与解析</summary>
+    <p><span class="key">答案：A、B、C</span>$\sum h_{ii}=\mathrm{tr}(H)=p=5$，平均 $p/n=0.1$；有截距时 $h_{ii}\ge1/n=0.02$。杠杆高不等于影响大，还要看残差（Cook 距离）。</p>
+    <p class="ref">复习：<a href="study-guide.html#g3-7">考试范围详解 3.7</a></p>
+  </details>
+  <p class="q" id="q23">23. <span class="tag kind-单选">单选</span> 每个观测 $y_i$ 是第 $i$ 组 $n_i$ 个独立测量值的平均（各测量同方差）。用 WLS 时权重应取：</p>
+  <ol class="opts"><li>$w_i\propto1/n_i$</li><li>$w_i\propto n_i$</li><li>$w_i\propto\sqrt{n_i}$</li><li>所有权重相等</li></ol>
+  <details class="ans"><summary>看答案与解析</summary>
+    <p><span class="key">答案：B</span>$\Var(\bar y_i)=\sigma^2/n_i$，权重 $=1/\Var\propto n_i$：样本量大的组更可靠，权重大。</p>
+    <p class="ref">复习：<a href="study-guide.html#g3-6">考试范围详解 3.6</a></p>
+  </details>
+  <p class="q" id="q24">24. <span class="tag kind-多选">多选</span> 对同一个变量 $x_j$，哪些说法对 added-variable 图和偏残差图<b>都</b>成立？</p>
+  <ol class="opts"><li>拟合线斜率等于完整模型的 $\hat\beta_j$</li><li>横轴都是 $x_j$ 的原始值</li><li>每个点到拟合线的竖直距离都是完整模型的残差 $e_i$</li><li>两张图横轴的取值范围总是相同</li></ol>
+  <details class="ans"><summary>看答案与解析</summary>
+    <p><span class="key">答案：A、C</span>AV 图纵轴 $e+\hat\beta_j\tilde x_j$、横轴 $\tilde x_j$（残差化的 $x_j$）；偏残差图纵轴 $e+\hat\beta_jx_j$、横轴原始 $x_j$。两者斜率都是 $\hat\beta_j$，竖直偏离都是 $e_i$。$x_j$ 和其他变量相关时 $\tilde x_j$ 的范围更窄。</p>
+    <p class="ref">复习：<a href="study-guide.html#g3-2">考试范围详解 3.2</a></p>
+  </details>
+  <p class="q" id="q25">25. <span class="tag kind-单选">单选</span> 对正值响应做 Box–Cox，得到 $\hat\lambda\approx0$（置信区间包含 0、不包含 1）。最合理的做法是：</p>
+  <ol class="opts"><li>不做变换</li><li>对 $y$ 取对数</li><li>对 $y$ 取倒数</li><li>对 $y$ 开平方</li></ol>
+  <details class="ans"><summary>看答案与解析</summary>
+    <p><span class="key">答案：B</span>$\lambda=0$ 对应 $\log y$，$\lambda=1$ 不变换，$\lambda=0.5$ 开方，$\lambda=-1$ 倒数。</p>
+    <p class="ref">复习：<a href="study-guide.html#g3-7">考试范围详解 3.7</a></p>
+  </details>
+</section>
+<section id="p4">
+  <h2><span class="num">4</span>稳健回归与 bootstrap</h2>
+  <p class="page-ref">对应 <a href="study-guide.html#g4">考试范围详解 §4</a></p>
+  <p class="q" id="q26">26. <span class="tag kind-计算">计算</span> Huber 损失 $c=1.345$，某观测的标准化残差 $u=3$。它的 $\psi(u)$ 和 IRLS 权重 $w=\psi(u)/u$ 分别是：</p>
+  <ol class="opts"><li>3 和 1</li><li>1.345 和 0.448</li><li>1.345 和 1</li><li>0 和 0</li></ol>
+  <details class="ans"><summary>看答案与解析</summary>
+    <p><span class="key">答案：B</span>$|u|\gt c$ 时 $\psi(u)=c\,\mathrm{sign}(u)=1.345$；权重 $1.345/3\approx0.448$，这个点被降权。若是 bisquare 且 $|u|\gt c$，$\psi=0$、权重为 0。</p>
+    <p class="ref">复习：<a href="study-guide.html#g4-2">考试范围详解 4.2</a></p>
+  </details>
+  <p class="q" id="q27">27. <span class="tag kind-计算">计算</span> $\tau=0.9$ 的分位数回归，检验损失 $\rho_\tau(u)=u(\tau-I\{u\lt0\})$。残差 $u=+2$ 和 $u=-2$ 的损失分别是：</p>
+  <ol class="opts"><li>1.8 和 1.8</li><li>1.8 和 0.2</li><li>0.2 和 1.8</li><li>2 和 2</li></ol>
+  <details class="ans"><summary>看答案与解析</summary>
+    <p><span class="key">答案：B</span>$u=2$：$2\times0.9=1.8$；$u=-2$：$-2\times(0.9-1)=0.2$。正残差罚得重，所以拟合线被推高到 90% 分位数处。</p>
+    <p class="ref">复习：<a href="study-guide.html#g4-1">考试范围详解 4.1</a></p>
+  </details>
+  <p class="q" id="q28">28. <span class="tag kind-多选">多选</span> 关于 bootstrap，哪些正确？</p>
+  <ol class="opts"><li>观测性横截面数据、可能异方差时，配对 bootstrap 更合适</li><li>残差 bootstrap 假设误差同方差</li><li>bootstrap 能可靠地估计样本最大值的抽样分布</li><li>时间序列数据应该用 block bootstrap</li></ol>
+  <details class="ans"><summary>看答案与解析</summary>
+    <p><span class="key">答案：A、B、D</span>残差 bootstrap 把所有残差混在一起重抽，隐含同方差；配对 bootstrap 保留每个点的 $(x_i,y_i)$，容许异方差。估计极值是 bootstrap 失效的经典例子。</p>
+    <p class="ref">复习：<a href="study-guide.html#g4-4">考试范围详解 4.4</a></p>
+  </details>
+  <p class="q" id="q29">29. <span class="tag kind-计算">计算</span> 真模型 $y=2x+\epsilon$，$\Var(x)=4$。我们只观测到 $w=x+u$，$\Var(u)=1$，$u$ 与其他量独立。大样本下 $y$ 对 $w$ 回归的斜率约为：</p>
+  <ol class="opts"><li>2</li><li>1.6</li><li>2.5</li><li>0.4</li></ol>
+  <details class="ans"><summary>看答案与解析</summary>
+    <p><span class="key">答案：B</span>衰减因子 $\frac{\sigma_x^2}{\sigma_x^2+\sigma_u^2}=\frac{4}{5}=0.8$，斜率 $\to2\times0.8=1.6$。样本再大也是 1.6。</p>
+    <p class="ref">复习：<a href="study-guide.html#g4-5">考试范围详解 4.5</a></p>
+  </details>
+  <p class="q" id="q30">30. <span class="tag kind-单选">单选</span> 误差重尾（比如 $t_3$），偶尔有极端的 $y$ 离群值。下面哪种方法最合适？</p>
+  <ol class="opts"><li>普通 OLS</li><li>$t$ 误差的 MLE 或 bisquare M 估计</li><li>给模型加 $x^2$ 项</li><li>只换成残差 bootstrap 的标准误</li></ol>
+  <details class="ans"><summary>看答案与解析</summary>
+    <p><span class="key">答案：B</span>$t$ 分布的负对数似然和 bisquare 的 $\psi$ 都有界且再下降，极端离群值的影响被限制甚至忽略。只换标准误不改变被离群值拉偏的系数。</p>
+    <p class="ref">复习：<a href="study-guide.html#g4-3">考试范围详解 4.3</a></p>
+  </details>
+  <p class="q" id="q31">31. <span class="tag kind-多选">多选</span> 响应变量 $y$ 有测量误差（$y^*=y+v$，$v$ 独立、均值 0），预测变量没有。哪些正确？</p>
+  <ol class="opts"><li>系数仍然无偏</li><li>系数被拉向 0</li><li>系数的标准误变大</li><li>$R^2$ 平均变小</li></ol>
+  <details class="ans"><summary>看答案与解析</summary>
+    <p><span class="key">答案：A、C、D</span>$y$ 的误差只是并入了 $\epsilon$，误差方差变大：无偏，但不精确、$R^2$ 下降。衰减偏误是 $x$ 有误差时才有的。</p>
+    <p class="ref">复习：<a href="study-guide.html#g4-5">考试范围详解 4.5</a></p>
+  </details>
+</section>
+<section id="p5">
+  <h2><span class="num">5</span>多重检验</h2>
+  <p class="page-ref">对应 <a href="study-guide.html#g5">考试范围详解 §5</a></p>
+  <p class="q" id="q32">32. <span class="tag kind-计算">计算</span> 做 20 个独立检验，每个 $\alpha=0.05$，所有零假设都为真。至少错拒一个的概率约为：</p>
+  <ol class="opts"><li>0.05</li><li>0.36</li><li>0.64</li><li>1.00</li></ol>
+  <details class="ans"><summary>看答案与解析</summary>
+    <p><span class="key">答案：C</span>$1-(1-0.05)^{20}=1-0.358\approx0.64$。Bonferroni 要把每个检验的 $\alpha$ 降到 $0.05/20=0.0025$。</p>
+    <p class="ref">复习：<a href="study-guide.html#g5-1">考试范围详解 5.1</a></p>
+  </details>
+  <p class="q" id="q33">33. <span class="tag kind-计算">计算</span> 10 个 p 值排序后：0.002, 0.009, 0.013, 0.021, 0.040, 0.060, 0.18, 0.35, 0.62, 0.81。$\alpha=0.05$ 时 BH 和 Bonferroni 各拒绝几个？</p>
+  <ol class="opts"><li>BH 3，Bonferroni 1</li><li>BH 4，Bonferroni 1</li><li>BH 3，Bonferroni 3</li><li>BH 5，Bonferroni 2</li></ol>
+  <details class="ans"><summary>看答案与解析</summary>
+    <p><span class="key">答案：A</span>BH 阈值 $k\alpha/m=0.005,0.010,0.015,0.020,0.025,\dots$。$p_{(3)}=0.013\le0.015$ 过线，$p_{(4)}=0.021\gt0.020$，之后都在线上方，最大 $k=3$。Bonferroni 阈值 0.005，只有 0.002 过。</p>
+    <p class="ref">复习：<a href="study-guide.html#g5-3">考试范围详解 5.3</a></p>
+  </details>
+  <p class="q" id="q34">34. <span class="tag kind-计算">计算</span> 两组模型中 $\pi_0=0.8$，备择下 p 值的 CDF 满足 $F_1(0.01)=0.5$。以 $t=0.01$ 为阈值时的 pFDR 约为：</p>
+  <ol class="opts"><li>0.008</li><li>0.074</li><li>0.08</li><li>0.5</li></ol>
+  <details class="ans"><summary>看答案与解析</summary>
+    <p><span class="key">答案：B</span>$\frac{\pi_0t}{\pi_0t+(1-\pi_0)F_1(t)}=\frac{0.8\times0.01}{0.008+0.2\times0.5}=\frac{0.008}{0.108}\approx0.074$。</p>
+    <p class="ref">复习：<a href="study-guide.html#g5-4">考试范围详解 5.4</a></p>
+  </details>
+  <p class="q" id="q35">35. <span class="tag kind-计算">计算</span> $m=1000$ 个检验中有 420 个 p 值大于 0.5。用 Storey 方法（$\lambda=0.5$）估计 $\pi_0$：</p>
+  <ol class="opts"><li>0.42</li><li>0.58</li><li>0.84</li><li>0.21</li></ol>
+  <details class="ans"><summary>看答案与解析</summary>
+    <p><span class="key">答案：C</span>$\hat\pi_0=\frac{\#\{p\gt\lambda\}}{m(1-\lambda)}=\frac{420}{1000\times0.5}=0.84$。零假设的 p 值均匀，$(0.5,1]$ 里应有 $0.5m\pi_0$ 个。</p>
+    <p class="ref">复习：<a href="study-guide.html#g5-4">考试范围详解 5.4</a></p>
+  </details>
+  <p class="q" id="q36">36. <span class="tag kind-多选">多选</span> 关于 FDR、FWER 和 p 值，哪些正确？</p>
+  <ol class="opts"><li>FDR ≤ FWER</li><li>p 值独立时 BH 保证 $\mathrm{FDR}\le\pi_0\alpha$</li><li>Bonferroni 只在检验相互独立时控制 FWER</li><li>连续检验统计量下，零假设成立时 p 值服从 U(0,1)</li></ol>
+  <details class="ans"><summary>看答案与解析</summary>
+    <p><span class="key">答案：A、B、D</span>$\mathrm{FDP}\le I(V\ge1)$，取期望得 FDR ≤ FWER。Bonferroni 来自联合界 $P(\cup A_i)\le\sum P(A_i)$，对任何依赖结构都成立，C 错。</p>
+    <p class="ref">复习：<a href="study-guide.html#g5-3">考试范围详解 5.3</a></p>
+  </details>
+  <p class="q" id="q37">37. <span class="tag kind-单选">单选</span> 研究者先看了 6 组均值的图，挑出差异最大的两组做比较。为了让结论可信，应使用：</p>
+  <ol class="opts"><li>普通 t 检验</li><li>LSD</li><li>Scheffé 方法</li><li>不需要调整，因为只做了一次比较</li></ol>
+  <details class="ans"><summary>看答案与解析</summary>
+    <p><span class="key">答案：C</span>这是数据窥探：看完数据再挑，相当于隐含地比较了所有组合。Scheffé 对所有对比同时成立，能覆盖这种情况。</p>
+    <p class="ref">复习：<a href="study-guide.html#g5-2">考试范围详解 5.2</a></p>
+  </details>
+  <p class="q" id="q38">38. <span class="tag kind-单选">单选</span> LSD（先整体 F 检验，显著再做两两 t 检验）的主要局限是：</p>
+  <ol class="opts"><li>只能用于两组</li><li>只在所有组均值都相等时控制 FWER</li><li>比 Bonferroni 更保守</li><li>要求 p 值独立</li></ol>
+  <details class="ans"><summary>看答案与解析</summary>
+    <p><span class="key">答案：B</span>整体 F 只在完全零假设下起「守门」作用。如果部分组确实不同（F 很容易显著），剩下那些相同的组之间做多次 t 检验，FWER 就失控了。</p>
+    <p class="ref">复习：<a href="study-guide.html#g5-2">考试范围详解 5.2</a></p>
+  </details>
+</section>
+<section id="p6">
+  <h2><span class="num">6</span>变量选择、正则化、非线性</h2>
+  <p class="page-ref">对应 <a href="study-guide.html#g6">考试范围详解 §6</a></p>
+  <p class="q" id="q39">39. <span class="tag kind-计算">计算</span> 正交设计 $X^\top X=I$，$\hat\beta_{OLS}=(3,\ 0.8)$，$\lambda=1$。岭回归和 lasso（软阈值 $\mathrm{sign}(\hat\beta)(|\hat\beta|-\lambda)_+$）的估计分别是：</p>
+  <ol class="opts"><li>岭 (1.5, 0.4)；lasso (2, 0)</li><li>岭 (2, 0)；lasso (1.5, 0.4)</li><li>岭 (1.5, 0.4)；lasso (2, −0.2)</li><li>岭 (3, 0.8)；lasso (2, 0)</li></ol>
+  <details class="ans"><summary>看答案与解析</summary>
+    <p><span class="key">答案：A</span>岭：每个除以 $1+\lambda=2$。Lasso：$3-1=2$；$|0.8|\le1$，被压为 0。注意软阈值不会把符号翻过来，C 的 −0.2 错。</p>
+    <p class="ref">复习：<a href="study-guide.html#g6-6">考试范围详解 6.6</a></p>
+  </details>
+  <p class="q" id="q40">40. <span class="tag kind-计算">计算</span> 正交设计、$p=1$，$\Var(\hat\beta_{OLS})=\sigma^2=4$，$\lambda=1$。真系数 $|\beta|$ 小于多少时岭回归的 MSE 比 OLS 小？</p>
+  <ol class="opts"><li>2</li><li>3</li><li>3.46</li><li>4</li></ol>
+  <details class="ans"><summary>看答案与解析</summary>
+    <p><span class="key">答案：C</span>$\mathrm{MSE}_R=\frac{\lambda^2\beta^2+\sigma^2}{(1+\lambda)^2}=\frac{\beta^2+4}{4}\lt4\iff\beta^2\lt12\iff|\beta|\lt2\sqrt3\approx3.46$（一般式 $\beta^2\lt\sigma^2\frac{2+\lambda}{\lambda}$）。</p>
+    <p class="ref">复习：<a href="study-guide.html#g6-5">考试范围详解 6.5</a></p>
+  </details>
+  <p class="q" id="q41">41. <span class="tag kind-计算">计算</span> 标准化后 $X$ 的奇异值平方为 $d_j^2=10,4,1$。$\lambda=1$ 时岭回归的有效自由度约为：</p>
+  <ol class="opts"><li>3</li><li>2.21</li><li>1.5</li><li>0.9</li></ol>
+  <details class="ans"><summary>看答案与解析</summary>
+    <p><span class="key">答案：B</span>$\sum\frac{d_j^2}{d_j^2+\lambda}=\frac{10}{11}+\frac45+\frac12=0.909+0.8+0.5=2.21$。奇异值越小的方向被压得越多。</p>
+    <p class="ref">复习：<a href="study-guide.html#g6-7">考试范围详解 6.7</a></p>
+  </details>
+  <p class="q" id="q42">42. <span class="tag kind-计算">计算</span> $y_i\sim N(\mu,1)$，$n=100$，比较 $\mu=0$ 和 $\mu\ne0$。按「$|\bar y|$ 超过阈值就选 $\mu\ne0$」，假设检验（$\alpha=0.05$）、AIC、BIC 的阈值从小到大排列是：</p>
+  <ol class="opts"><li>检验 &lt; AIC &lt; BIC</li><li>AIC &lt; 检验 &lt; BIC</li><li>BIC &lt; AIC &lt; 检验</li><li>AIC &lt; BIC &lt; 检验</li></ol>
+  <details class="ans"><summary>看答案与解析</summary>
+    <p><span class="key">答案：B</span>阈值 $c/\sqrt n$：AIC $\sqrt2/10=0.141$，检验 $1.96/10=0.196$，BIC $\sqrt{\log100}/10=0.215$。AIC 最宽松，BIC 最保守（$n\ge47$ 时 BIC 就比检验更保守）。</p>
+    <p class="ref">复习：<a href="study-guide.html#g6-2">考试范围详解 6.2</a></p>
+  </details>
+  <p class="q" id="q43">43. <span class="tag kind-计算">计算</span> 线性回归中某点的普通残差 $e_i=1.2$，杠杆 $h_{ii}=0.4$。它的留一（LOO）预测残差是：</p>
+  <ol class="opts"><li>0.72</li><li>1.2</li><li>2.0</li><li>3.0</li></ol>
+  <details class="ans"><summary>看答案与解析</summary>
+    <p><span class="key">答案：C</span>$\frac{e_i}{1-h_{ii}}=\frac{1.2}{0.6}=2.0$。杠杆越大，留一残差相对普通残差放大越多。</p>
+    <p class="ref">复习：<a href="study-guide.html#g6-3">考试范围详解 6.3</a></p>
+  </details>
+  <p class="q" id="q44">44. <span class="tag kind-计算">计算</span> 一个三次回归样条有 5 个内部结点；另一个自然三次样条一共有 5 个结点（含边界）。两者的基函数个数（含截距）分别是：</p>
+  <ol class="opts"><li>9 和 5</li><li>8 和 5</li><li>9 和 9</li><li>5 和 3</li></ol>
+  <details class="ans"><summary>看答案与解析</summary>
+    <p><span class="key">答案：A</span>截断幂基：$M+K=4+5=9$（$1,x,x^2,x^3$ 加 5 个 $(x-\xi)^3_+$）。自然样条两端各加 2 个约束，$K$ 个结点只有 $K=5$ 个基。</p>
+    <p class="ref">复习：<a href="study-guide.html#g6-8">考试范围详解 6.8</a></p>
+  </details>
+  <p class="q" id="q45">45. <span class="tag kind-多选">多选</span> 关于平滑样条的平滑矩阵 $S_\lambda$，哪些正确？</p>
+  <ol class="opts"><li>$S_\lambda$ 对称</li><li>$S_\lambda$ 幂等</li><li>$\mathrm{tr}(S_\lambda)$ 随 $\lambda$ 增大而减小</li><li>$\lambda\to\infty$ 时拟合趋于最小二乘直线</li></ol>
+  <details class="ans"><summary>看答案与解析</summary>
+    <p><span class="key">答案：A、C、D</span>$S_\lambda$ 的特征值在 $(0,1]$，$S^2\preceq S$，不幂等（幂等的是投影矩阵 H）。$\lambda$ 越大越平滑，有效自由度从 $n$ 降到 2；$\lambda=\infty$ 时只剩 $f''=0$ 的直线。</p>
+    <p class="ref">复习：<a href="study-guide.html#g6-9">考试范围详解 6.9</a></p>
+  </details>
+  <p class="q" id="q46">46. <span class="tag kind-多选">多选</span> 关于岭回归、lasso 和弹性网，哪些正确？</p>
+  <ol class="opts"><li>岭回归在 $p\gt n$ 时也能求解（$\lambda\gt0$）</li><li>lasso 一般有闭式解</li><li>弹性网倾向于把一组相关变量一起保留</li><li>把 $X$ 换个单位（比如米换成厘米）不影响岭回归的结果</li></ol>
+  <details class="ans"><summary>看答案与解析</summary>
+    <p><span class="key">答案：A、C</span>$X^\top X+\lambda I$ 在 $\lambda\gt0$ 时一定可逆。Lasso 只在正交设计时有闭式解，一般用坐标下降。惩罚依赖系数大小，单位一变结果就变，所以要先标准化。</p>
+    <p class="ref">复习：<a href="study-guide.html#g6-6">考试范围详解 6.6</a></p>
+  </details>
+  <p class="q" id="q47">47. <span class="tag kind-单选">单选</span> 下列哪种方法<b>没有</b>随机性（重复运行结果完全相同）？</p>
+  <ol class="opts"><li>5 折交叉验证</li><li>10 折交叉验证</li><li>留一交叉验证</li><li>单次随机划分的验证集</li></ol>
+  <details class="ans"><summary>看答案与解析</summary>
+    <p><span class="key">答案：C</span>LOO 每次留一个点，划分方式唯一；$k$ 折和验证集都依赖随机分组。</p>
+    <p class="ref">复习：<a href="study-guide.html#g6-3">考试范围详解 6.3</a></p>
+  </details>
+  <p class="q" id="q48">48. <span class="tag kind-单选">单选</span> 核岭回归用 $n=200$ 个训练点、核函数对应无穷维特征。计算预测值时需要求逆的矩阵大小是：</p>
+  <ol class="opts"><li>无穷维，所以无法计算</li><li>$200\times200$</li><li>取决于特征维数</li><li>$1\times1$</li></ol>
+  <details class="ans"><summary>看答案与解析</summary>
+    <p><span class="key">答案：B</span>$\hat y(x^*)=K(x^*,x)(K+\lambda I)^{-1}y$，只需要 $n\times n$ 的核矩阵，这就是核技巧的好处。</p>
+    <p class="ref">复习：<a href="study-guide.html#g6-10">考试范围详解 6.10</a></p>
+  </details>
+  <p class="q" id="q49">49. <span class="tag kind-单选">单选</span> AIC 和 BIC 都可以用于比较下面哪一对模型？</p>
+  <ol class="opts"><li><code>y ~ x1</code> 和 <code>log(y) ~ x1</code></li><li><code>y ~ x1</code> 和 <code>y ~ x2</code>（同一份数据）</li><li>在两份不同数据上分别拟合的 <code>y ~ x1</code></li><li>以上都可以</li></ol>
+  <details class="ans"><summary>看答案与解析</summary>
+    <p><span class="key">答案：B</span>信息准则不要求嵌套（B 是非嵌套，可以比），但要求同一个响应变量、同一份数据。A 的响应变换了，似然不可比；C 数据不同。</p>
+    <p class="ref">复习：<a href="study-guide.html#g6-2">考试范围详解 6.2</a></p>
+  </details>
+</section>
+<section id="p7">
+  <h2><span class="num">7</span>因果与混杂</h2>
+  <p class="page-ref">对应 <a href="study-guide.html#g7">考试范围详解 §7</a></p>
+  <p class="q" id="q50">50. <span class="tag kind-计算">计算</span> 4 个人的潜在结果和处理：①$Y(0)=5,Y(1)=3,Z=1$；②$Y(0)=6,Y(1)=6,Z=1$；③$Y(0)=2,Y(1)=1,Z=0$；④$Y(0)=3,Y(1)=4,Z=0$。朴素差、ATT、选择偏差分别是：</p>
+  <ol class="opts"><li>2、−1、3</li><li>−0.5、−1、0.5</li><li>2、−0.5、2.5</li><li>4.5、2.5、2</li></ol>
+  <details class="ans"><summary>看答案与解析</summary>
+    <p><span class="key">答案：A</span>朴素差 $=\frac{3+6}{2}-\frac{2+3}{2}=4.5-2.5=2$。ATT $=\frac{(3-5)+(6-6)}{2}=-1$。选择偏差 $=E[Y(0)|Z{=}1]-E[Y(0)|Z{=}0]=5.5-2.5=3$。检查：$-1+3=2$。（ATE $=-0.5$，不是题目问的。）</p>
+    <p class="ref">复习：<a href="study-guide.html#g7-2">考试范围详解 7.2</a></p>
+  </details>
+  <p class="q" id="q51">51. <span class="tag kind-计算">计算</span> 4 个单位 $(Z,Y,e(X))$：$(1,10,0.5)$、$(1,8,0.8)$、$(0,4,0.5)$、$(0,6,0.2)$。IPW 估计的 ATE 是：</p>
+  <ol class="opts"><li>3.625</li><li>4</li><li>6</li><li>14.5</li></ol>
+  <details class="ans"><summary>看答案与解析</summary>
+    <p><span class="key">答案：A</span>$\frac14\big[\frac{10}{0.5}+\frac{8}{0.8}-\frac{4}{1-0.5}-\frac{6}{1-0.2}\big]=\frac14[20+10-8-7.5]=\frac{14.5}{4}=3.625$。注意对照组除以 $1-e$。</p>
+    <p class="ref">复习：<a href="study-guide.html#g7-4">考试范围详解 7.4</a></p>
+  </details>
+  <p class="q" id="q52">52. <span class="tag kind-计算">计算</span> 真模型 $Y=1\cdot Z+2X+\epsilon$，$X$ 对 $Z$ 回归的斜率 $\delta=0.5$。漏掉 $X$、只回归 $Y$ 对 $Z$，大样本下的斜率是：</p>
+  <ol class="opts"><li>1</li><li>1.5</li><li>2</li><li>3</li></ol>
+  <details class="ans"><summary>看答案与解析</summary>
+    <p><span class="key">答案：C</span>OVB：$\beta_1+\beta_2\delta=1+2\times0.5=2$。样本量再大也是 2，偏差不会消失。</p>
+    <p class="ref">复习：<a href="study-guide.html#g7-9">考试范围详解 7.9</a></p>
+  </details>
+  <p class="q" id="q53">53. <span class="tag kind-计算">计算</span> 线性 SCM：$M=2Z+\epsilon_M$，$Y=1\cdot Z+3M+\epsilon_Y$，无混杂。$Z$ 对 $Y$ 的总效应、直接效应、间接效应分别是：</p>
+  <ol class="opts"><li>7、1、6</li><li>1、7、6</li><li>6、1、7</li><li>4、1、3</li></ol>
+  <details class="ans"><summary>看答案与解析</summary>
+    <p><span class="key">答案：A</span>直接 $c=1$，间接 $ab=2\times3=6$，总效应 $c+ab=7$。<code>lm(y ~ z)</code> 得 7，<code>lm(y ~ z + m)</code> 中 $z$ 的系数得 1。</p>
+    <p class="ref">复习：<a href="study-guide.html#g7-8">考试范围详解 7.8</a></p>
+  </details>
+  <p class="q" id="q54">54. <span class="tag kind-单选">单选</span> DAG：$X\to Z$、$X\to Y$、$Z\to M\to Y$、$X\to W$、$Z\to C\leftarrow Y$。估计 $Z$ 对 $Y$ 的<b>总</b>效应，最小的有效调整集是：</p>
+  <ol class="opts"><li>$\{X\}$</li><li>$\{X,M\}$</li><li>$\{C\}$</li><li>$\{W\}$</li></ol>
+  <details class="ans"><summary>看答案与解析</summary>
+    <p><span class="key">答案：A</span>唯一的后门路径 $Z\leftarrow X\to Y$，控制 $X$ 即可堵住。$W$ 是 $X$ 的子节点，不在后门路径上，控制它堵不住。$M$ 是中介（控制会堵掉部分因果效应），$C$ 是对撞点（控制会打开偏差路径）。</p>
+    <p class="ref">复习：<a href="study-guide.html#g7-7">考试范围详解 7.7</a></p>
+  </details>
+  <p class="q" id="q55">55. <span class="tag kind-多选">多选</span> 估计 $Z$ 对 $Y$ 的总效应（没有混杂）。$V\to Y$（只影响 $Y$）；$I\to Z$（只影响 $Z$）；$Z\to M\to Y$；$Z\to C\leftarrow Y$。控制哪些变量<b>不会引入偏差</b>？</p>
+  <ol class="opts"><li>$V$</li><li>$I$</li><li>$M$</li><li>$C$</li></ol>
+  <details class="ans"><summary>看答案与解析</summary>
+    <p><span class="key">答案：A、B</span>$V$、$I$ 都是中性控制：不引入偏差。但对精度的影响相反：控制 $V$ 解释掉 $Y$ 的部分方差，SE 变小；控制 $I$ 吃掉 $Z$ 的变化，SE 变大。$M$（中介）和 $C$（对撞）都会引入偏差。</p>
+    <p class="ref">复习：<a href="study-guide.html#g7-7">考试范围详解 7.7</a></p>
+  </details>
+  <p class="q" id="q56">56. <span class="tag kind-单选">单选</span> $Z\leftarrow U_1\to X\leftarrow U_2\to Y$，$U_1,U_2$ 未观测，$Z$ 对 $Y$ 没有因果效应，$X$ 发生在处理之前。关于是否控制 $X$：</p>
+  <ol class="opts"><li>应该控制，因为 $X$ 和 $Z$、$Y$ 都相关</li><li>应该控制，因为处理前的变量总是安全的</li><li>不应该控制，$X$ 是对撞点，控制它会打开 $Z$ 与 $Y$ 之间的路径</li><li>控不控制都一样</li></ol>
+  <details class="ans"><summary>看答案与解析</summary>
+    <p><span class="key">答案：C</span>M-bias：路径 $Z\leftarrow U_1\to X\leftarrow U_2\to Y$ 在 $X$ 处是对撞，本来堵着，不控制 $X$ 时无偏；控制 $X$ 反而打开路径，制造虚假关联。</p>
+    <p class="ref">复习：<a href="study-guide.html#g7-6">考试范围详解 7.6</a></p>
+  </details>
+  <p class="q" id="q57">57. <span class="tag kind-多选">多选</span> 处理 $Z$ 完全随机分配。哪些正确？</p>
+  <ol class="opts"><li>$(Y(0),Y(1))\indep Z$</li><li>观测到的 $Y$ 一定和 $Z$ 独立</li><li>均值差是 ATE 的无偏估计</li><li>ATT = ATE</li></ol>
+  <details class="ans"><summary>看答案与解析</summary>
+    <p><span class="key">答案：A、C、D</span>随机化保证 $Z$ 独立于潜在结果，所以选择偏差为 0、ATT = ATE、均值差无偏。但处理有效时观测的 $Y=Y(Z)$ 和 $Z$ 相关，B 错。</p>
+    <p class="ref">复习：<a href="study-guide.html#g7-3">考试范围详解 7.3</a></p>
+  </details>
+  <p class="q" id="q58">58. <span class="tag kind-单选">单选</span> 下面哪个 DAG 可以用观测数据和 $X\to Y\to Z$ <b>区分开</b>？</p>
+  <ol class="opts"><li>$X\leftarrow Y\leftarrow Z$</li><li>$X\leftarrow Y\to Z$</li><li>$X\to Y\leftarrow Z$</li><li>都不能区分</li></ol>
+  <details class="ans"><summary>看答案与解析</summary>
+    <p><span class="key">答案：C</span>A、B 和原图一样都只蕴含 $X\indep Z|Y$，是 Markov 等价的。对撞 $X\to Y\leftarrow Z$ 蕴含 $X\indep Z$（不条件时独立），数据可以区分。</p>
+    <p class="ref">复习：<a href="study-guide.html#g7-10">考试范围详解 7.10</a></p>
+  </details>
+  <p class="q" id="q59">59. <span class="tag kind-多选">多选</span> 在观测研究中用 g 公式或 IPW 估计 ATE。哪些正确？</p>
+  <ol class="opts"><li>无混杂假设可以用数据检验</li><li>需要重叠：$0\lt e(x)\lt1$</li><li>$\hat e(x)$ 接近 0 或 1 时 IPW 的方差会很大</li><li>只要样本量足够大，遗漏混杂造成的偏差会消失</li></ol>
+  <details class="ans"><summary>看答案与解析</summary>
+    <p><span class="key">答案：B、C</span>无混杂涉及看不到的潜在结果，不可检验。没有重叠时某些 $x$ 处 $\mu(z,x)$ 无从估计、IPW 权重无界。遗漏混杂的偏差不随样本量减小（OVB 收敛到错值）。</p>
+    <p class="ref">复习：<a href="study-guide.html#g7-3">考试范围详解 7.3</a></p>
+  </details>
+  <p class="q" id="q60">60. <span class="tag kind-单选">单选</span> 某药在总体中看起来有害，但在每个病情严重程度分组内都有益（辛普森悖论）。应该用哪个结论？</p>
+  <ol class="opts"><li>总是用总体结果</li><li>总是用分组结果</li><li>取决于因果图：严重程度是混杂（影响用药和结局）时用分组结果；若它在因果路径上（中介）则不该分层</li><li>两者取平均</li></ol>
+  <details class="ans"><summary>看答案与解析</summary>
+    <p><span class="key">答案：C</span>辛普森悖论没有纯统计的答案。病情严重的人更可能用药、结局也更差时，严重程度是混杂，应按它分层（调整）；如果药物通过改变严重程度起作用，严重程度是中介，问总效应就不该分层。</p>
+    <p class="ref">复习：<a href="study-guide.html#g7-6">考试范围详解 7.6</a></p>
+  </details>
+</section>
+
+</main>
+</div>
+<script src="../assets/main.js"></script>
+<script>
+  (function () {
+    var btn = document.getElementById('toggle');
+    var open = false;
+    btn.addEventListener('click', function () {
+      open = !open;
+      document.querySelectorAll('details.ans').forEach(function (d) { d.open = open; });
+      btn.textContent = open ? '收起全部答案' : '展开全部答案';
+    });
+  })();
+</script>
+</body>
+</html>
